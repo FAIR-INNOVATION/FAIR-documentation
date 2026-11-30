@@ -815,10 +815,12 @@ Data Backup Package Upload Upgrade
 
     /**
     * @brief Data backup package upload upgrade
-    * @param [in] filePath Upload data backup package file path; D://zUP/fr_user_data.tar.gz
+    * @param [in] filePath Path of the data backup package file to upload; D://zUP/fr_user_data.tar.gz
+    * @param [in] isSafetyParamUpgrade Whether to upgrade safety configuration parameters
+    * @param [in] pwd Safety password
     * @return Error code
     */
-    errno_t DataPackageUpgrade(std::string filePath);
+    errno_t DataPackageUpgrade(std::string filePath, bool isSafetyParamUpgrade = false, std::string pwd = "");
     
 Get Data Backup Package Upgrade Progress Percentage
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -852,9 +854,8 @@ Code Example for Data Backup Package Upload Upgrade and Querying Upgrade Progres
         }
         robot.SetReConnectParam(true, 30000, 500);
         robot.Sleep(200);
-        rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR5/fr_user_data.tar.gz");
+        rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR5/fr_user_data.tar.gz", true, "12345678");
         printf("robot DataPackageUpgrade rtn is %d\n", rtn);
-        
         int upgradeProgress = 0;
         while (upgradeProgress < 100)
         {
@@ -864,4 +865,4 @@ Code Example for Data Backup Package Upload Upgrade and Querying Upgrade Progres
         }
         robot.CloseRPC();
         return 0;
-    }    
+    }  

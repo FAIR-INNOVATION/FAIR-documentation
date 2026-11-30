@@ -206,3 +206,16 @@ F1-F4 Key Function Customization
 4. **Enable Switching function**: After configuring this function, pressing the corresponding function F key can toggle the current enable state.
    
 5. **Start Lua Program**: After configuring this function and setting the Lua program, pressing the corresponding function F key will cause the robot to automatically run the set Lua program in Automatic mode.
+
+Teach Pendant Three-Position Enabling Configuration
+----------------------------------------------------------------------------------
+
+The teach pendant enabling function adds a teach pendant three-position enabling configuration switch. When the teach pendant is enabled, the three-position enabling function is enabled by default, and the user can also choose to turn off this function.
+
+When the teach pendant three-position enabling is turned on, in manual mode the three-position enabling button must be in the middle position for the robot to execute enabling.
+
+.. image:: teach_pendant/015.png
+   :width: 6in
+   :align: center
+   
+.. centered:: Figure 16.5‑1 Teach Pendant Three-Position Enabling Configuration

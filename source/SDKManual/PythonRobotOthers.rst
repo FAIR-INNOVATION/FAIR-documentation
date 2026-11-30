@@ -770,12 +770,15 @@ Data Backup Package Upload Upgrade
     :stub-columns: 1
     :widths: 10 30
 
-    "Prototype", "``DataPackageUpgrade(self, filePath)``"
+    "Prototype", "``DataPackageUpgrade(self, filePath, isSafetyParamUpgrade=0, pwd="")``"
     "Description", "Data backup package upload upgrade"
-    "Required parameters", "
-    - ``filePath``: Upload data backup package file path; D://zUP/fr_user_data.tar.gz"
-    "Default parameters", "None"
-    "Return value", "Error code Success-0  Failure- errcode"
+    "Required Parameters", "
+    - ``filePath``: Path of the data backup package file to upload; D://zUP/fr_user_data.tar.gz
+    - ``isSafetyParamUpgrade``: Whether to upgrade safety configuration parameters
+    - ``pwd``: Safety password
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"
 
 Get Data Backup Package Upgrade Progress Percentage    
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -810,22 +813,41 @@ Code Example for Data Backup Package Upload Upgrade and Querying Upgrade Progres
 .. code-block:: python
     :linenos:
 
+    from fairino import Robot
+    import time
+
     def test_data_package_upgrade(robot):
-    """Data package upgrade test"""
-    print("\n========== Data Package Upgrade Test ==========")
+        """Data package upgrade test with password"""
+        print("\n========== Data Package Upgrade Test ==========")
 
-    time.sleep(0.2)  # 200ms
-
-    # Data package upgrade
-    rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR5/fr_user_data.tar.gz")
-    print(f"robot DataPackageUpgrade rtn is {rtn}")
-
-    # Poll upgrade progress until 100%
-    upgradeProgress = 0
-    while upgradeProgress < 100:
-        rtn, upgradeProgress = robot.GetDataPackageUpgradeProgress()
-        print(f"robot data package upgrade progress : {upgradeProgress}")
         time.sleep(0.2)  # 200ms
+
+        # Data package upgrade with encryption enabled and password
+        rtn = robot.DataPackageUpgrade("D://zUP/fr_user_data.tar.gz", True, "12345678")
+        print(f"robot DataPackageUpgrade rtn is {rtn}")
+
+        # Poll upgrade progress until 100%
+        upgradeProgress = 0
+        while upgradeProgress < 100:
+            rtn, upgradeProgress = robot.GetDataPackageUpgradeProgress()
+            print(f"robot data package upgrade progress : {upgradeProgress}")
+            time.sleep(0.2)  # 200ms
+
+
+    def main():
+        # Establish connection with the robot controller
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Wait for connection and data reception
+
+        # Run data package upgrade test
+        test_data_package_upgrade(robot)
+
+        # Close connection
+        robot.CloseRPC()
+
+
+    if __name__ == "__main__":
+        main()
         
 Code Example for Joint All Parameters Upgrade and Querying Upgrade Progress
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

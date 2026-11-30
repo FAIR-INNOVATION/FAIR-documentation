@@ -1,3 +1,52 @@
+Version V4.0.2
+-----------------
+
+Date: 2026-11-27
+
+- **Optimized Background Program Function**: 
+    Path: Teach Program -> Program Programming -> Background Program.
+
+    Description: 1. Restoring the robot to factory settings requires entering the safety password; if the password is entered incorrectly, the robot refuses to perform the factory reset; 2. CE-certified robots retain the original CE configuration parameters when restoring to factory settings;
+
+- **Optimized Backup Package Import Function**: 
+    Path: Auxiliary Application -> Tool Application -> Data Backup.
+
+    Description: 1. When importing a data backup package, the robot can choose whether to overwrite safety parameters; 2. When a CE-certified robot imports safety configuration parameters from a data backup package, the configuration items mandatorily required by CE certification are skipped;
+
+- **Optimized WebApp FRCap**: 
+    Path: System Settings -> Plugin Configuration.
+
+    Description: 1. Resolved the issue of redundant paths in the frcap-template compressed package; 2. A plugin can be set as the main page, so that accessing via a browser directly enters the plugin page; 3. The plugin import function supports upgrading an existing plugin with the same name and restricts illegal characters in the name; 4. CNC loading/unloading integrated Cap software encryption and implemented the plugin License function;
+
+- **Added End 485 Vacuum Suction Cup Function**: 
+    Path: Initial Settings -> Peripherals -> Suction Cup.
+
+    Description: 1. Added an independent Web control interface for the end 485 suction cup; 2. The interface supports the generation of suction cup control commands while retaining the original open protocol interaction capability;
+
+- **Added CI Configuration Safe Dual-Channel Three-Position Enabling Function**: 
+    Path: Initial Settings -> Safety.
+
+    Description: The page can configure a three-position enabling button via CI to control the robot's enabling and disabling;
+
+- **Added Teach Pendant Three-Position Enabling Switch Button**: 
+    Path: System Settings -> General Settings -> Teach Pendant.
+
+    Description: The page can configure a three-position enabling button via the teach pendant to control the robot's enabling and disabling.
+
+- **Added Miller Welder Adaptation Function**: 
+    Path: Initial Settings -> Peripherals -> Welder.
+
+    Description: Added welder type/manufacturer on the web side.
+
+- **Added Spanish Language Pack**: 
+
+    Description: Added Spanish language switching.
+    
+- **Added Grinding Product Process Package Interface Function**: 
+    Path: Initial Settings -> Peripherals -> Grinding.
+
+    Description: Adapted to Schnell and FAIR self-developed devices.
+
 Version V4.0.1
 -----------------
 

@@ -861,51 +861,54 @@ Get end LUA execution enable status
     */
     int GetAxleLuaEnableStatus(int[] status)
 
-Set the enabled device types for the end-effector LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Set End LUA End Device Enable Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: Java
     :linenos:
 
     /**
-    * @brief Set the enabled device types for the end-effector LUA
-    * @param forceSensorEnable Force sensor enable status, 0-disabled; 1-enabled
-    * @param gripperEnable Gripper enable status, 0-disabled; 1-enabled
-    * @param IOEnable IO device enable status, 0-disabled; 1-enabled
-    * @param dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
-    * @return  Error code
+    * @brief Set the end LUA end device enable type
+    * @param forceSensorEnable Force sensor enable status, 0-not enabled; 1-enabled
+    * @param gripperEnable Gripper enable status, 0-not enabled; 1-enabled
+    * @param IOEnable IO device enable status, 0-not enabled; 1-enabled
+    * @param dexhandEnable Dexterous hand enable status, 0-not enabled; 1-enabled
+    * @param suckerEnable End suction cup device enable status, 0-not enabled; 1-enabled;
+    * Default -1: when not passed or passed as -1, it is sent with the original four parameters, compatible with unupgraded controllers
+    * @return Error code
     */
-    public int SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable)
+    public int SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable, int suckerEnable)
 
-Get the enabled device types for the end-effector LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Get End LUA End Device Enable Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: Java
     :linenos:
 
     /**
-     * @brief Get the enabled device types for the end-effector LUA
-     * @param enable enable[0]:forceSensorEnable Force sensor enable status, 0-disabled; 1-enabled
-     * @param enable enable[1]:gripperEnable Gripper enable status, 0-disabled; 1-enabled
-     * @param enable enable[2]:IOEnable IO device enable status, 0-disabled; 1-enabled
-     * @param enable enable[3]:dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
-     * @return  Error code
-     */
+    * @brief Get the end LUA end device enable type
+    * @param enable enable[0]:forceSensorEnable Force sensor enable status, 0-not enabled; 1-enabled
+    * @param enable enable[1]:gripperEnable Gripper enable status, 0-not enabled; 1-enabled
+    * @param enable enable[2]:IOEnable IO device enable status, 0-not enabled; 1-enabled
+    * @param enable enable[3]:dexhandEnable Dexterous hand enable status, 0-not enabled; 1-enabled
+    * @param enable enable[4]:suckerEnable End suction cup device enable status, 0-not enabled; 1-enabled
+    * @return Error code
+    */
     public int GetAxleLuaEnableDeviceType(int[] enable)
 
-Get the currently configured end-effector devices
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Get Currently Configured End Devices
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: Java
     :linenos:
 
     /**
-     * @brief Get the currently configured end-effector devices
-     * @param forceSensorEnable Force sensor enabled device number, 0-disabled; 1-enabled
-     * @param gripperEnable Gripper enabled device number, 0-disabled; 1-enabled
-     * @param IODeviceEnable IO device enabled device number, 0-disabled; 1-enabled
-     * @param dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
-     * @return  Error code
-     */
-    public int GetAxleLuaEnableDevice(int[] forceSensorEnable, int[] gripperEnable, int[] IODeviceEnable, int[] dexhandEnable)
-
+    * @brief Get the currently configured end devices
+    * @param forceSensorEnable Force sensor enabled device number, 0-not enabled; 1-enabled
+    * @param gripperEnable Gripper enabled device number, 0-not enabled; 1-enabled
+    * @param IODeviceEnable IO device enabled device number, 0-not enabled; 1-enabled
+    * @param dexhandEnable Dexterous hand enable status, 0-not enabled; 1-enabled
+    * @param suckerEnable End suction cup enabled device number, 0-not enabled; 1-enabled (items 40~47 of the comma string)
+    * @return Error code
+    */
+    public int GetAxleLuaEnableDevice(int[] forceSensorEnable, int[] gripperEnable, int[] IODeviceEnable, int[] dexhandEnable, int[] suckerEnable)
 
 Set the enabled gripper action control functions
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2247,4 +2250,209 @@ End-Effector Dexterous Hand Configuration and Motion Code Example
             robot.Sleep(1000);
         }
         return 0;
+    }    
+
+Set Enable End Suction Cup Action Control Function Codes
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set enable end suction cup action control function codes
+    * @param [in] id Station number
+    * @param [in] func Function code array, length 16, indices 0~15 correspond to Bit0~Bit15:
+    * 0-suction cup initialization; 1-set channel 1 maximum vacuum; 2-set channel 1 minimum vacuum;
+    * 3-set channel 2 maximum vacuum; 4-set channel 2 minimum vacuum; 5-read channel 1 status; 6-read channel 2 status;
+    * 7-read initialization status; 8-read fault code; 9-read channel 1 actual vacuum; 10-read channel 2 actual vacuum;
+    * 11-channel 1 control enable; 12-channel 2 control enable;
+    * Each item: 0-not enabled; 1-enabled
+    * @return Error code
+    */
+    public int SetAxleSuckerFunc(int id, int[] func)
+
+Get End Suction Cup Action Control Function Codes
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Get end suction cup action control function codes
+    * @param [in] id Station number
+    * @param [out] func Function code array, length 16, indices 0~15 correspond to Bit0~Bit15, meaning same as SetAxleSuckerFunc
+    * @return Error code
+    */
+    public int GetAxleSuckerFunc(int id, int[] func)
+
+Set End Suction Cup Control Parameters
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set end suction cup control parameters
+    * @param [in] id Station number
+    * @param [in] channel Channel enable, length 4: channel[0]=1-enabled, 0-not enabled (indices 0-3 correspond to channel 1-channel 4)
+    * @param [in] minPress Minimum vacuum, length 4
+    * @param [in] maxPress Maximum vacuum (suction cup error code), length 4
+    * @param [in] time Timeout time (ms)
+    * @return Error code
+    */
+    public int SetAxleSuckerCtrl(int id, int[] channel, int[] minPress, int[] maxPress, int time)
+
+Activate/Reset Suction Cup
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Activate/reset suction cup
+    * @param [in] id Station number
+    * @param [in] act 1-activate; 0-reset
+    * @return Error code
+    */
+    public int SetAxleSuckerAct(int id, int act)
+
+Get End Suction Cup Status
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Get end suction cup status
+    * @param [in] channel Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    * @param [out] enable Activation status
+    * @param [out] done Suction completion status
+    * @param [out] vacuumValue Vacuum value
+    * @param [out] error Suction cup error code
+    * @return Error code
+    */
+    public int GetAxleSuckerState(int channel, int[] enable, int[] done, int[] vacuumValue, int[] error)
+
+Wait for End Suction Cup Suction Completion Signal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Wait for end suction cup suction completion signal
+    * @param [in] channel Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    * @param [in] timeout Timeout time (ms), -1 means wait forever
+    * @param [in] state State: 0-no object suctioned; 1-object suctioned; 2-object detached
+    * @param [in] strategy Timeout strategy: 0-error stop; 1-continue running
+    * @return Error code
+    */
+    public int WaitAxleSuckerState(int channel, int timeout, int state, int strategy)
+
+End Suction Cup Interface Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    public static void TestAxleSucker(Robot robot)
+    {
+        JointPos j1 = new JointPos(168.610, -49.414, 19.171, -59.520, -90.466, -9.516);
+        JointPos j2 = new JointPos(168.610, -53.606, 31.351, -67.508, -90.466, -9.516);
+        DescPose d1 = new DescPose(725.139, -42.866, 573.293, 179.690, -0.420, -91.872);
+        DescPose d2 = new DescPose(725.147, -42.866, 543.279, 179.689, -0.421, -91.872);
+        ExaxisPos ex = new ExaxisPos(0.0, 0.0, 0.0, 0.0);
+        DescPose zeroOff = new DescPose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+
+        int rtn;
+        int id = 1;                                 // Station number
+
+        // End device enable: enable the end suction cup and read back to confirm (when the suction cup parameter is not passed, it is still sent with the original four parameters)
+        int[] forceEn = new int[]{0};
+        int[] gripEn = new int[]{0};
+        int[] ioEn = new int[]{0};
+        int[] dexEn = new int[]{0};
+        int[] suckEn = new int[]{0};
+        rtn = robot.GetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, suckEn);
+        System.out.println("GetAxleLuaEnableDeviceType rtn=" + rtn + ", force=" + forceEn[0]
+                + ", gripper=" + gripEn[0] + ", io=" + ioEn[0]
+                + ", dexhand=" + dexEn[0] + ", sucker=" + suckEn[0]);
+
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn[0], gripEn[0], ioEn[0], dexEn[0], 1);
+        System.out.println("SetAxleLuaEnableDeviceType(sucker=1): " + rtn);
+
+        rtn = robot.GetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, suckEn);
+        System.out.println("GetAxleLuaEnableDeviceType(after set) rtn=" + rtn + ", sucker=" + suckEn[0]);
+
+        int[] forceArr = new int[8];
+        int[] gripperArr = new int[8];
+        int[] ioArr = new int[8];
+        int[] dexArr = new int[8];
+        int[] suckArr = new int[8];
+        rtn = robot.GetAxleLuaEnableDevice(forceArr, gripperArr, ioArr, dexArr, suckArr);
+        System.out.println("GetAxleLuaEnableDevice rtn=" + rtn + ", sucker=" + Arrays.toString(suckArr));
+
+        // Function code array func[0]~func[12] corresponds to Bit0~Bit12, all enabled
+        // Among them, func[11]=Bit11-channel 1 control enable, func[12]=Bit12-channel 2 control enable
+        int[] suckerFunc = new int[16];
+        for (int i = 0; i <= 12; i++)
+        {
+            suckerFunc[i] = 1;
+        }
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc);
+        System.out.println("SetAxleSuckerFunc: " + rtn);
+
+        // Read back the 16 function codes: func[11]/func[12] are channel 1/channel 2 control enable
+        int[] funcValue = new int[16];
+        rtn = robot.GetAxleSuckerFunc(id, funcValue);
+        System.out.println("GetAxleSuckerFunc rtn=" + rtn + ", value=" + Arrays.toString(funcValue));
+
+        rtn = robot.SetAxleSuckerAct(id, 0);        // 0-reset
+        System.out.println("SetAxleSuckerAct(0): " + rtn);
+
+        rtn = robot.SetAxleSuckerAct(id, 1);        // 1-activate
+        System.out.println("SetAxleSuckerAct(1): " + rtn);
+
+        robot.Sleep(2000);
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        System.out.println("moveL errcode:" + rtn);
+
+        int[] channel = new int[]{1, 1, 0, 0};       // 1-enabled; 0-not enabled
+        int[] minPress = new int[]{60, 60, 0, 0};    // Minimum vacuum
+        int[] maxPress = new int[]{70, 70, 0, 0};    // Maximum vacuum
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000);
+        System.out.println("SetAxleSuckerCtrl: " + rtn);
+
+        // Wait for channel 1 (channel=0) to suction an object:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0);
+        // Wait for channel 2 (channel=1) to suction an object:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0);
+        System.out.println("WaitAxleSuckerState: " + rtn);
+
+        int count = 10;
+        for (int i = 0; i < count; i++)
+        {
+            // channel 0~3 correspond to channel 1~channel 4 in order; here the data of the first two channels is printed
+            for (int ch = 0; ch < 2; ch++)
+            {
+                int[] enable = new int[]{0};
+                int[] done = new int[]{0};
+                int[] vacuumValue = new int[]{0};
+                int[] error = new int[]{0};
+                rtn = robot.GetAxleSuckerState(ch, enable, done, vacuumValue, error);
+                System.out.println("[" + (i + 1) + "/" + count + "] Channel" + (ch + 1)
+                        + "(channel=" + ch + ") rtn=" + rtn
+                        + ", enable=" + enable[0] + ", done=" + done[0]
+                        + ", vacuumValue=" + vacuumValue[0] + ", error=" + error[0]);
+            }
+            robot.Sleep(500);
+            System.out.println("00000: " + rtn);
+        }
+        System.out.println("11111111: " + rtn);
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        System.out.println("moveL errcode:" + rtn);
+
+        // Close the channels after waiting: the original channel value is {1,1,0,0} (enabled), so it must be reassigned to all off
+        channel = new int[]{0, 0, 0, 0};
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000);
+        System.out.println("SetAxleSuckerCtrl(close channels after waiting): " + rtn);
+
+        // Wait for channel 1 (channel=0) to release the object:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0);
+        // Wait for channel 2 (channel=1) to release the object:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0);
+        System.out.println("WaitAxleSuckerState: " + rtn);
     }    

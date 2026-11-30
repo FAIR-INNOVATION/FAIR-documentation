@@ -988,50 +988,54 @@ Get the enable status of the terminal LUA execution
     */
     int GetAxleLuaEnableStatus(ref int status);
 
-Set the enabled device types for the end-effector LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. code-block:: c#
-    :linenos:
-
-    /**
-    * @brief Set the enabled device types for the end-effector LUA
-    * @param [in] forceSensorEnable Force sensor enable status, 0-disabled; 1-enabled
-    * @param [in] gripperEnable Gripper enable status, 0-disabled; 1-enabled
-    * @param [in] IOEnable IO device enable status, 0-disabled; 1-enabled
-    * @param [in] dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
-    * @return  Error code
-    */
-    public int SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable)
-
-Get the enabled device types for the end-effector LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. code-block:: c#
-    :linenos:
-
-    /**
-    * @brief Get the enabled device types for the end-effector LUA
-    * @param [out] forceSensorEnable Force sensor enable status, 0-disabled; 1-enabled
-    * @param [out] gripperEnable Gripper enable status, 0-disabled; 1-enabled
-    * @param [out] IOEnable IO device enable status, 0-disabled; 1-enabled
-    * @param [out] dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
-    * @return  Error code
-    */
-    public int GetAxleLuaEnableDeviceType(ref int forceSensorEnable, ref int gripperEnable, ref int IOEnable, ref int dexhandEnable)
-
-Get the currently configured end-effector devices
+Set End LUA End Device Enable Type
 +++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: c#
     :linenos:
 
     /**
-    * @brief Get the currently configured end-effector devices
-    * @param [out] forceSensorEnable Force sensor enabled device number, 0-disabled; 1-enabled
-    * @param [out] gripperEnable Gripper enabled device number, 0-disabled; 1-enabled
-    * @param [out] IODeviceEnable IO device enabled device number, 0-disabled; 1-enabled
-    * @param [out] decHandEnable Dexterous hand enabled device number, 0-disabled; 1-enabled
-    * @return  Error code
+    * @brief Set the end LUA end device enable type
+    * @param [in] forceSensorEnable Force sensor enable status, 0-not enabled; 1-enabled
+    * @param [in] gripperEnable Gripper enable status, 0-not enabled; 1-enabled
+    * @param [in] IOEnable IO device enable status, 0-not enabled; 1-enabled
+    * @param [in] dexhandEnable Dexterous hand device enable status, 0-not enabled; 1-enabled
+    * @param [in] suckerEnable End suction cup device enable status, 0-not enabled; 1-enabled;
+    * Default -1: when not passed or passed as -1, it is sent with the original four parameters, compatible with unupgraded controllers
+    * @return Error code
     */
-    public int GetAxleLuaEnableDevice(ref int[] forceSensorEnable, ref int[] gripperEnable, ref int[] IODeviceEnable, ref int[] decHandEnable)
+    public int SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable, int suckerEnable = -1)
+
+Get End LUA End Device Enable Type
++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Get the end LUA end device enable type (including end suction cup)
+    * @param [out] forceSensorEnable Force sensor enable status, 0-not enabled; 1-enabled
+    * @param [out] gripperEnable Gripper enable status, 0-not enabled; 1-enabled
+    * @param [out] IOEnable IO device enable status, 0-not enabled; 1-enabled
+    * @param [out] dexhandEnable Dexterous hand device enable status, 0-not enabled; 1-enabled
+    * @param [out] suckerEnable End suction cup device enable status, 0-not enabled; 1-enabled
+    * @return Error code
+    */
+    public int GetAxleLuaEnableDeviceType(ref int forceSensorEnable, ref int gripperEnable, ref int IOEnable, ref int dexhandEnable, ref int suckerEnable)
+
+Get Currently Configured End Devices
++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Get the currently configured end devices (including end suction cup)
+    * @param [out] forceSensorEnable Force sensor enabled device number, 0-not enabled; 1-enabled
+    * @param [out] gripperEnable Gripper enabled device number, 0-not enabled; 1-enabled
+    * @param [out] IODeviceEnable IO device enabled device number, 0-not enabled; 1-enabled
+    * @param [out] decHandEnable Dexterous hand enabled device number, 0-not enabled; 1-enabled
+    * @param [out] suckerEnable End suction cup enabled device number, 0-not enabled; 1-enabled (items 40~47 of the comma string)
+    * @return Error code
+    */
+    public int GetAxleLuaEnableDevice(ref int[] forceSensorEnable, ref int[] gripperEnable, ref int[] IODeviceEnable, ref int[] decHandEnable, ref int[] suckerEnable)
 
 Set the enabled gripper action control functions
 +++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2431,3 +2435,210 @@ End-Effector Dexterous Hand Configuration and Motion Code Example
 
         Console.WriteLine("Test completed (function switch set/read + activation + 10 reciprocating motions).");
     }
+
+Set Enable End Suction Cup Action Control Function Codes
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set enable end suction cup action control function codes
+    * @param [in] id Station number
+    * @param [in] func Function code array, length 16, indices 0~15 correspond to Bit0~Bit15:
+    * 0-suction cup initialization; 1-set channel 1 maximum vacuum; 2-set channel 1 minimum vacuum;
+    * 3-set channel 2 maximum vacuum; 4-set channel 2 minimum vacuum; 5-read channel 1 status; 6-read channel 2 status;
+    * 7-read initialization status; 8-read fault code; 9-read channel 1 actual vacuum; 10-read channel 2 actual vacuum;
+    * 11-channel 1 control enable; 12-channel 2 control enable;
+    * Each item: 0-not enabled; 1-enabled
+    * @return Error code
+    */
+    public int SetAxleSuckerFunc(int id, int[] func)
+
+Get End Suction Cup Action Control Function Codes
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Get end suction cup action control function codes
+    * @param [in] id Station number
+    * @param [out] func Function code array, length 16, indices 0~15 correspond to Bit0~Bit15, meaning same as SetAxleSuckerFunc
+    * @return Error code
+    */
+    public int GetAxleSuckerFunc(int id, ref int[] func)
+
+Set End Suction Cup Control Parameters
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set end suction cup control parameters
+    * @param [in] id Station number
+    * @param [in] channel Channel enable, length 4: channel[0]=1-enabled, 0-not enabled (indices 0-3 correspond to channel 1-channel 4)
+    * @param [in] minPress Minimum vacuum, length 4
+    * @param [in] maxPress Maximum vacuum (suction cup error code), length 4
+    * @param [in] time Timeout time (ms)
+    * @return Error code
+    */
+    public int SetAxleSuckerCtrl(int id, int[] channel, int[] minPress, int[] maxPress, int time)
+
+Activate/Reset Suction Cup
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Activate/reset suction cup
+    * @param [in] id Station number
+    * @param [in] act 1-activate; 0-reset
+    * @return Error code
+    */
+    public int SetAxleSuckerAct(int id, int act)
+
+Get End Suction Cup Status
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Get end suction cup status
+    * @param [in] channel Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    * @param [out] enable Activation status
+    * @param [out] done Suction completion status
+    * @param [out] vacuumValue Vacuum value
+    * @param [out] error Suction cup error code
+    * @return Error code
+    */
+    public int GetAxleSuckerState(int channel, ref int enable, ref int done, ref int vacuumValue, ref int error)
+
+Wait for End Suction Cup Suction Completion Signal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Wait for end suction cup suction completion signal
+    * @param [in] channel Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    * @param [in] timeout Timeout time (ms), -1 means wait forever
+    * @param [in] state State: 0-no object suctioned; 1-object suctioned; 2-object detached
+    * @param [in] strategy Timeout strategy: 0-error stop; 1-continue running
+    * @return Error code
+    */
+    public int WaitAxleSuckerState(int channel, int timeout, int state, int strategy)
+
+End Suction Cup Interface Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    public void TestAxleSucker()
+    {
+        JointPos j1 = new JointPos(168.610, -49.414, 19.171, -59.520, -90.466, -9.516);
+        JointPos j2 = new JointPos(168.610, -53.606, 31.351, -67.508, -90.466, -9.516);
+        DescPose d1 = new DescPose(725.139, -42.866, 573.293, 179.690, -0.420, -91.872);
+        DescPose d2 = new DescPose(725.147, -42.866, 543.279, 179.689, -0.421, -91.872);
+        ExaxisPos ex = new ExaxisPos(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff = new DescPose(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+
+        int rtn;
+        int id = 1;                                 // Station number
+
+        // End device enable: enable the end suction cup and read back to confirm (when the suction cup parameter is not passed, it is still sent with the original four parameters)
+        int forceEn = 0;
+        int gripEn = 0;
+        int ioEn = 0;
+        int dexEn = 0;
+        int suckEn = 0;
+        rtn = robot.GetAxleLuaEnableDeviceType(ref forceEn, ref gripEn, ref ioEn, ref dexEn, ref suckEn);
+        Console.WriteLine($"GetAxleLuaEnableDeviceType rtn={rtn}, force={forceEn}, gripper={gripEn}, io={ioEn}, dexhand={dexEn}, sucker={suckEn}");
+
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, 1);
+        Console.WriteLine($"SetAxleLuaEnableDeviceType(sucker=1): {rtn}");
+
+        rtn = robot.GetAxleLuaEnableDeviceType(ref forceEn, ref gripEn, ref ioEn, ref dexEn, ref suckEn);
+        Console.WriteLine($"GetAxleLuaEnableDeviceType(after set) rtn={rtn}, sucker={suckEn}");
+
+        int[] forceArr = new int[8];
+        int[] gripperArr = new int[8];
+        int[] ioArr = new int[8];
+        int[] dexArr = new int[8];
+        int[] suckArr = new int[8];
+        rtn = robot.GetAxleLuaEnableDevice(ref forceArr, ref gripperArr, ref ioArr, ref dexArr, ref suckArr);
+        Console.WriteLine($"GetAxleLuaEnableDevice rtn={rtn}, sucker=[{string.Join(",", suckArr)}]");
+
+        // Function code array func[0]~func[12] corresponds to Bit0~Bit12, all enabled
+        // Among them, func[11]=Bit11-channel 1 control enable, func[12]=Bit12-channel 2 control enable
+        int[] suckerFunc = new int[16];
+        for (int i = 0; i <= 12; i++)
+        {
+            suckerFunc[i] = 1;
+        }
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc);
+        Console.WriteLine($"SetAxleSuckerFunc: {rtn}");
+
+        // Read back the 16 function codes: func[11]/func[12] are channel 1/channel 2 control enable
+        int[] funcValue = new int[16];
+        rtn = robot.GetAxleSuckerFunc(id, ref funcValue);
+        Console.WriteLine($"GetAxleSuckerFunc rtn={rtn}, value=[{string.Join(",", funcValue)}]");
+
+        rtn = robot.SetAxleSuckerAct(id, 0);        // 0-reset
+        Console.WriteLine($"SetAxleSuckerAct(0): {rtn}");
+
+
+        rtn = robot.SetAxleSuckerAct(id, 1);        // 1-activate
+        Console.WriteLine($"SetAxleSuckerAct(1): {rtn}");
+
+        Thread.Sleep(2000);
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+        int[] channel = { 1, 1, 0, 0 };               // 1-enabled; 0-not enabled
+        int[] minPress = { 60, 60, 0, 0 };            // Minimum vacuum
+        int[] maxPress = { 70, 70, 0, 0 };            // Maximum vacuum
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000);
+        Console.WriteLine($"SetAxleSuckerCtrl: {rtn}");
+
+        // Wait for channel 1 (channel=0) to suction an object:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0);
+        // Wait for channel 2 (channel=1) to suction an object:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0);
+        Console.WriteLine($"WaitAxleSuckerState: {rtn}");
+
+        int count = 10;
+        for (int i = 0; i < count; i++)
+        {
+            // channel 0~3 correspond to channel 1~channel 4 in order; here the data of the first two channels is printed
+            for (int ch = 0; ch < 2; ch++)
+            {
+                int enable = 0;
+                int done = 0;
+                int vacuumValue = 0;
+                int error = 0;
+                rtn = robot.GetAxleSuckerState(ch, ref enable, ref done, ref vacuumValue, ref error);
+                Console.WriteLine($"[{i + 1}/{count}] Channel{ch + 1}(channel={ch}) rtn={rtn}, enable={enable}, done={done}, vacuumValue={vacuumValue}, error={error}");
+            }
+            Thread.Sleep(500);
+            Console.WriteLine($"00000: {rtn}");
+        }
+        Console.WriteLine($"11111111: {rtn}");
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+        // Close the channels after waiting: the original channel value is {1,1,0,0} (enabled), so it must be reassigned to all off
+        channel = new int[] { 0, 0, 0, 0 };
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000);
+        Console.WriteLine($"SetAxleSuckerCtrl(close channels after waiting): {rtn}");
+
+        // Wait for channel 1 (channel=0) to release the object:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0);
+        // Wait for channel 2 (channel=1) to release the object:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0);
+        Console.WriteLine($"WaitAxleSuckerState: {rtn}");
+
+    }    

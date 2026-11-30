@@ -161,31 +161,33 @@ Setting the welding voltage
     "Default parameters", "NULL"
     "Return Value", "Error Code Success-0 Failure- errcode"
 
-Setting Oscillation Parameters
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionchanged:: python SDK-v2.0.5
+Set Weaving Parameters
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
-    "Prototype", "``WeaveSetPara(weaveNum, weaveType, weaveFrequency, weaveIncStayTime, weaveRange, weaveLeftRange, weaveRightRange. additionalStayTime, weaveLeftStayTime, weaveRightStayTime, weaveCircleRadio, weaveStationary, weaveYawAngle=0)``"
-    "Description", "Setting swing parameters"
-    "Mandatory parameters", "- ``weaveNum``: Pendulum welding parameter configuration number
-    - ``weaveType``: type of oscillation 0-planar triangular oscillation; 1-vertical L-shaped triangular oscillation; 2-clockwise circular oscillation; 3-counterclockwise circular oscillation; 4-planar sinusoidal oscillation; 5-vertical L-shaped sinusoidal oscillation; 6-vertical triangular oscillation; 7-vertical sinusoidal oscillation.
-    - ``weaveFrequency``: swing frequency (Hz)
-    - ``weaveIncStayTime``: wait mode 0-cycle without wait time; 1-cycle with wait time mandatory parameter
-    - ``weaveRange``: swing range (mm)
-    - ``weaveLeftRange``:  vertical triangle swing left chord length(mm)
-    - ``weaveRightRange``:  vertical triangle swing right chord length(mm)
-    - ``additionalStayTime``:  vertical triangle swing vertical triangle point residence time(mm)
-    - ``weaveLeftStayTime``: wave left stay time (ms)
-    - ``weaveRightStayTime``: wave right stay time (ms)
-    - ``weaveCircleRadio``: Circle swing-back ratio (0-100%)
-    - ``weaveStationary``: swing position wait, 0 - position continues to move during wait time; 1 - position is stationary during wait time"
-    "Default parameters", "- ``weaveYawAngle``: azimuth angle of the swing direction (rotation around the swing Z-axis) in °, default 0
-    - ``weaveRotAngle``: Swing direction azimuth (rotation around the X-axis of the swing), unit °, default 0"
-    "Return Value", "Error Code Success-0 Failure- errcode"
+    "Prototype", "``WeaveSetPara(weaveNum, weaveType, weaveFrequency, weaveIncStayTime, weaveRange, weaveLeftRange, weaveRightRange, additionalStayTime, weaveLeftStayTime, weaveRightStayTime, weaveCircleRadio, weaveStationary, weaveYawAngle, weaveRotAngle, weavePendulumLength, weavePendulumAngle)``"
+    "Description", "Set weaving parameters"
+    "Required Parameters", "- ``weaveNum``: Weaving parameter configuration number
+    - ``weaveType``: Weaving type: 0-planar triangular wave weaving; 1-vertical L-shaped triangular wave weaving; 2-clockwise circular weaving; 3-counterclockwise circular weaving; 4-planar sine wave weaving; 5-vertical L-shaped sine wave weaving; 6-vertical triangular wave weaving; 7-vertical sine wave weaving
+    - ``weaveFrequency``: Weaving frequency (Hz)
+    - ``weaveIncStayTime``: Wait mode: 0-cycle does not include wait time; 1-cycle includes wait time (required parameter)
+    - ``weaveRange``: Weaving amplitude (mm)
+    - ``weaveLeftRange``: Left chord length of vertical triangular weaving (mm)
+    - ``weaveRightRange``: Right chord length of vertical triangular weaving (mm)
+    - ``additionalStayTime``: Stay time at the vertical triangular point of vertical triangular weaving (mm)
+    - ``weaveLeftStayTime``: Left stay time of weaving (ms)
+    - ``weaveRightStayTime``:  Right stay time of weaving (ms)
+    - ``weaveCircleRadio``: Circular weaving-feedback ratio (0-100%)
+    - ``weaveStationary``: Weaving position wait: 0-position continues to move during wait time; 1-position is stationary during wait time"
+    "Default Parameters", "
+    - ``weaveYawAngle``: Azimuth angle of weaving direction (rotation around weaving Z axis), unit °, default 0
+    - ``weaveRotAngle``: Azimuth angle of weaving direction (rotation around weaving X axis), unit °, default 0
+    - ``weavePendulumLength``: Pendulum length of pendulum weaving, unit mm, default 0
+    - ``weavePendulumAngle``: Pendulum angle of pendulum weaving, unit °, default 0"
+    "Return Value", "Error code Success-0  Failure-errcode"
 
 Example code for setting welding parameters
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2230,6 +2232,565 @@ Weave End Return to Cycle Zero Point Code Example
 
         robot.NewSplineEnd()
 
+        robot.CloseRPC()
+
+
+    if __name__ == "__main__":
+        main()
+
+Pendulum Weaving Parameter Setting Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: python
+    :linenos:
+
+    from fairino import Robot
+    import time
+
+    def main():
+        # Establish connection with the robot controller
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Wait for connection and data reception
+
+        print("========== Weave with Swing Test ==========")
+
+        # Joint positions
+        j1 = [-72.561, -38.933, 92.047, -143.101, -90.000, 17.439]
+        j2 = [-100.211, -44.358, 105.565, -151.192, -90.007, -10.211]
+
+        # Cartesian poses
+        desc_pos1 = [-300.008, 599.999, -199.999, -0.013, -0.004, 0.000]
+        desc_pos2 = [-0.004, 599.977, -200.038, -0.017, -0.004, 0.000]
+
+        offset_pos = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        epos = [0.0, 0.0, 0.0, 0.0]
+
+        tool = 1
+        user = 0
+        vel = 100.0
+        acc = 100.0
+        ovl = 100.0
+        oacc = 100.0
+        blendR = -1.0
+        flag = 0
+        search = 0
+        blendMode = 0
+        velAccMode = 0
+
+        # Set speed to 5%
+        robot.SetSpeed(5)
+
+        # Set weave parameters
+        rtn = robot.WeaveSetPara(0, 10, 1.000000, 0, 2.000000, 0.000000, 0.000000, 0, 50, 80, 0, 1, 0.000000, 0.000000, 20, 15)
+        print(f"WeaveSetPara rtn is: {rtn}")
+
+        # Move to start point
+        rtn = robot.MoveJ(joint_pos=j1, desc_pos=desc_pos1, tool=tool, user=user,
+                        vel=vel, acc=acc, ovl=ovl, exaxis_pos=epos,
+                        blendT=-1.0, offset_flag=flag, offset_pos=offset_pos)
+        print(f"movej errcode:{rtn}")
+
+        # Start weaving
+        robot.WeaveStart(0)
+
+        # MoveL with weaving
+        rtn = robot.MoveL(desc_pos=desc_pos2, tool=tool, user=user, joint_pos=j2,
+                        vel=vel, acc=acc, ovl=ovl, blendR=blendR, blendMode=blendMode,
+                        exaxis_pos=epos, search=search, offset_flag=flag, offset_pos=offset_pos,
+                        oacc=oacc, config=-1, velAccParamMode=velAccMode)
+        print(f"movel errcode:{rtn}")
+
+        # End weaving
+        robot.WeaveEnd(0)
+
+        time.sleep(1)
+
+        # Close connection
+        robot.CloseRPC()
+        time.sleep(1)
+
+    if __name__ == "__main__":
+        main()
+
+Set Motion Real-Time Offset Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: python
+    :linenos: 
+
+    from fairino import Robot
+    import time
+    import threading
+    import sys
+
+    def cart_offset_pos(robot):
+        """Background thread: read user input and set cartesian offset in real time"""
+        while True:
+            try:
+                # Print prompt on a new line to avoid mixing with motion logs
+                sys.stdout.write("\nPlease input offset y value: ")
+                sys.stdout.flush()
+                input_val = input()
+                input_val = float(input_val)
+                # Build offset pose with only y-axis offset
+                offset_pos = [0.0, input_val, 0.0, 0.0, 0.0, 0.0]
+                rtn = robot.SetCartOffsetRT(2, offset_pos)
+                print(f"\nSetCartOffsetRT(2, y={input_val}) rtn is {rtn}")
+            except ValueError:
+                print("\nInvalid number!")
+
+
+    def main():
+        # Establish connection with the robot controller
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Wait for connection and data reception
+
+        # Start background thread for offset input
+        th = threading.Thread(target=cart_offset_pos, args=(robot,))
+        th.daemon = True
+        th.start()
+
+        # Define motion points
+        j1 = [-72.561, -38.933, 92.047, -143.101, -90.000, 17.439]
+        j2 = [-100.211, -44.358, 105.565, -151.192, -90.007, -10.211]
+        d1 = [-300.008, 599.999, -199.999, -0.013, -0.004, 0.000]
+        d2 = [-0.004, 599.977, -200.038, -0.017, -0.004, 0.000]
+
+        ex = [0.0, 0.0, 0.0, 0.0]
+        zeroOff = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+        # Infinite loop: MoveL back and forth between two points
+        while True:
+            rtn = robot.MoveL(desc_pos=d1, tool=1, user=0, joint_pos=j1,
+                            vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                            exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                            oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+            print(f"\nMoveL j1->d1 rtn: {rtn}")
+
+            rtn = robot.MoveL(desc_pos=d2, tool=1, user=0, joint_pos=j2,
+                            vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                            exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                            oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+            print(f"\nMoveL j2->d2 rtn: {rtn}")
+
+        # Close connection (never reached due to infinite loop)
+        robot.CloseRPC()
+
+
+    if __name__ == "__main__":
+        main()
+
+Set Welding Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldType(self, type)``"
+    "Description", "Set welding type"
+    "Required Parameters", "
+    - ``type``: 0-arc welding; 1-laser welding
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"   
+
+Set Welder Manufacturer
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldCompany(self, value)``"
+    "Description", "Set welder manufacturer"
+    "Required Parameters", "
+    - ``value``: 101-Megmeet; 102-OTC; 103-Panasonic; 104-Miller; 1001-everlast laser welding
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"   
+
+Set Wire Feed Speed
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldWFS(self, io_type, status)``"
+    "Description", "Set wire feed speed"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``status``: Wire feed speed value
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"   
+
+Set Welding Arc Length
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldArcLen(self, io_type, status)``"
+    "Description", "Set welding arc length"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``status``: Arc length
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"   
+
+Set Arc Control Value
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldArcCtrl(self, io_type, status)``"
+    "Description", "Set arc control value"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``status``: Arc control value
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set Program Slot Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldSlot(self, io_type, status)``"
+    "Description", "Set program slot number"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``status``: Program slot number value
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set "Welding Prohibition"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldDisable(self, io_type, status)``"
+    "Description", "Set the `welding prohibition` DO"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``status``: 0-turn off `welding prohibition`; 1-turn on `welding prohibition`
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set Wire Feed Speed UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetweldWFSUdpNum(self, udpNum)``"
+    "Description", "Set the wire feed speed UDP custom control word sequence number"
+    "Required Parameters", "
+    - ``udpNum``: UDP custom control word sequence number, default 44
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set Arc Length UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldArcLenUdpNum(self, udpNum)``"
+    "Description", "Set the arc length UDP custom control word sequence number"
+    "Required Parameters", "
+    - ``udpNum``: UDP custom control word sequence number, default 45
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set Arc Control UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldArcCtrlUdpNum(self, udpNum)``"
+    "Description", "Set the arc control UDP custom control word sequence number"
+    "Required Parameters", "
+    - ``udpNum``: UDP custom control word sequence number, default 46
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set Program Slot Number UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldSlotUdpNum(self, udpNum)``"
+    "Description", "Set the program slot number UDP custom control word sequence number"
+    "Required Parameters", "
+    - ``udpNum``: UDP custom control word sequence number, default 47
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Set "Welding Prohibition" UDP Extended DO Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldDisableExtDoNum(self, DONum)``"
+    "Description", "Set the `welding prohibition` UDP extended DO sequence number"
+    "Required Parameters", "
+    - ``DONum``: UDP extended DO sequence number, default 18
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode" 
+
+Set "Synergic Status" UDP Extended DI Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldSynStateExtDINum(self, DINum)``"
+    "Description", "Set the `synergic status` UDP extended DI sequence number"
+    "Required Parameters", "
+    - ``DINum``: UDP extended DI sequence number, default -1 not enabled
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode" 
+
+Get "Synergic Status"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``GetWeldSynState(self, io_type)``"
+    "Description", "Get the `synergic status`"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``synState``: 0-non-synergic; 1-synergic
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode" 
+
+Set "Wire Feed Speed" UDP Custom Status Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetWeldWfsFeedbackUdpNum(self, udpNum)``"
+    "Description", "Set the `wire feed speed` UDP custom status word sequence number"
+    "Required Parameters", "
+    - ``udpNum``: UDP custom status word sequence number, default 47
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode" 
+
+Get Current "Wire Feed Speed" Value
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``GetWeldWfsFeedback(self, io_type)``"
+    "Description", "Get the current `wire feed speed` value"
+    "Required Parameters", "
+    - ``io_type``: 0-IO; 1-UDP; 2-modbusTCP
+    - ``weldWfsFdbk``: Current wire feed speed
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode" 
+
+Welder Setting & Feedback Printing Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: python
+    :linenos: 
+
+    from fairino import Robot
+    import time
+
+    from fairino.Robot import AddRobotRealtimeState, RobotState
+
+
+    def test_weld_set_param(robot):
+        """Weld machine set parameter test (observe PLC D242~D249, D257.2)"""
+        print("\n========== Weld Set Param Test ==========")
+
+        j1 = [-143.902, -59.161, 101.339, -130.844, -90.116, -56.026]
+        j2 = [-112.507, -77.118, 129.920, -141.195, -89.783, -24.639]
+        d1 = [436.675, 437.436, 148.030, 178.907, 0.265, 1.550]
+        d2 = [75.368, 437.428, 148.031, 178.907, 0.265, 1.549]
+        ex = [0.0, 0.0, 0.0, 0.0]
+        zeroOff = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+        # 1) Select arc welding + Miller welder; io_type=1 means UDP link
+        rtn = robot.SetWeldType(0)  # 0-arc welding, 1-laser welding
+        print(f"SetWeldType(arc): {rtn}")
+        rtn = robot.SetWeldCompany(104)  # 104-Miller
+        print(f"SetWeldCompany(Miller): {rtn}")
+        rtn = robot.ExtDevLoadUDPDriver()  # Establish robot UDP peripheral communication
+        print(f"ExtDevLoadUDPDriver: {rtn}")
+        time.sleep(2)
+
+        rtn = robot.MoveL(desc_pos=d1, tool=0, user=0, joint_pos=j1,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # 2) Default control words 44~47 -> D242~D245
+        rtn = robot.SetweldWFSUdpNum(44)
+        print(f"SetweldWFSUdpNum(44): {rtn}")
+        rtn = robot.SetWeldArcLenUdpNum(45)
+        print(f"SetWeldArcLenUdpNum(45): {rtn}")
+        rtn = robot.SetWeldArcCtrlUdpNum(46)
+        print(f"SetWeldArcCtrlUdpNum(46): {rtn}")
+        rtn = robot.SetWeldSlotUdpNum(47)
+        print(f"SetWeldSlotUdpNum(47): {rtn}")
+        time.sleep(3)
+
+        rtn = robot.SetWeldWFS(1, 300.0)  # Wire feed speed 300
+        print(f"SetWeldWFS(300): {rtn}")
+        rtn = robot.SetWeldArcLen(1, 0)  # Arc length 0 (500 is middle value)
+        print(f"SetWeldArcLen(0): {rtn}")
+        rtn = robot.SetWeldArcCtrl(1, 25)  # Arc control 25 (default)
+        print(f"SetWeldArcCtrl(25): {rtn}")
+        rtn = robot.SetWeldSlot(1, 1)  # Program slot 1
+        print(f"SetWeldSlot(1): {rtn}")
+        print(">>> Please confirm PLC D242~D245 updated to 300/0/25/1")
+        time.sleep(3)
+
+        rtn = robot.MoveL(desc_pos=d2, tool=0, user=0, joint_pos=j2,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # 3) Custom control words 48~51 -> D246~D249
+        rtn = robot.SetweldWFSUdpNum(48)
+        print(f"SetweldWFSUdpNum(48): {rtn}")
+        rtn = robot.SetWeldArcLenUdpNum(49)
+        print(f"SetWeldArcLenUdpNum(49): {rtn}")
+        rtn = robot.SetWeldArcCtrlUdpNum(50)
+        print(f"SetWeldArcCtrlUdpNum(50): {rtn}")
+        rtn = robot.SetWeldSlotUdpNum(51)
+        print(f"SetWeldSlotUdpNum(51): {rtn}")
+        time.sleep(3)
+
+        # 4) Write same control words (48~51) for 10 cycles, each value +1 per round
+        for i in range(1, 11):
+            wfs = 350.0 + i
+            arcLen = 10 + i
+            arcCtrl = 30 + i
+            slot = 1 + (i - 1) % 8  # Slot range 1~8, wrap around
+
+            rtn = robot.SetWeldWFS(1, wfs)
+            rtn = robot.SetWeldArcLen(1, arcLen)
+            rtn = robot.SetWeldArcCtrl(1, arcCtrl)
+            rtn = robot.SetWeldSlot(1, slot)
+
+            print(f">>> [{i}/10] D246~D249 should update to {wfs}/{arcLen}/{arcCtrl}/{slot}")
+            time.sleep(0.5)
+
+        rtn = robot.MoveL(desc_pos=d1, tool=0, user=0, joint_pos=j1,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # 5) Disable welding: extended DO default 18 -> D257.2
+        rtn = robot.SetWeldDisableExtDoNum(18)
+        print(f"SetWeldDisableExtDoNum(18): {rtn}")
+        rtn = robot.SetWeldDisable(1, 1)
+        print(f"SetWeldDisable(1): {rtn}")
+        print(">>> Please confirm PLC D257.2 is set to 1, auto restore to 0 after 5 seconds")
+        time.sleep(1.5)
+        rtn = robot.SetWeldDisable(1, 0)
+        print(f"SetWeldDisable(0): {rtn}")
+
+        rtn = robot.MoveL(desc_pos=d2, tool=0, user=0, joint_pos=j2,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+
+    def test_weld_feedback(robot):
+        """Weld machine feedback print test"""
+        print("\n========== Weld Feedback Test ==========")
+
+        rtn = robot.SetWeldType(0)  # 0-arc welding, 1-laser welding
+        print(f"SetWeldType(arc): {rtn}")
+        rtn = robot.SetWeldCompany(104)  # 104-Miller
+        print(f"SetWeldCompany(Miller): {rtn}")
+        rtn = robot.ExtDevLoadUDPDriver()  # Establish robot UDP peripheral communication
+        print(f"ExtDevLoadUDPDriver: {rtn}")
+        rtn = robot.SetWeldSynStateExtDINum(0)  # Set sync state DI
+        print(f"SetWeldSynStateExtDINum: {rtn}")
+        rtn = robot.SetWeldWfsFeedbackUdpNum(47)  # Set wire feed speed feedback UDP status word number
+        print(f"SetWeldWfsFeedbackUdpNum(47): {rtn}")
+        time.sleep(3)
+
+        count = 1800
+        for i in range(count):
+            # Get robot real-time state (voltage/current)
+            stateRtn, pkg = robot.GetRobotRealTimeState()
+
+            # Get wire feed speed feedback (io_type=1 UDP)
+            wfsRtn, wfs = robot.GetWeldWfsFeedback(1)
+
+            # Get sync state (io_type=1 UDP)
+            synRtn, synState = robot.GetWeldSynState(1)
+            # Get robot error code
+            errRtn, errorcode = robot.GetRobotErrorCode()
+
+            print(f"[{i}] Voltage={pkg.weldVoltage:.2f}V Current={pkg.weldCurrent:.2f}A "
+                f"WFS={wfs:.2f}(rtn={wfsRtn}) Sync={synState}(rtn={synRtn}) "
+                f"MainErr={errorcode[0]} SubErr={errorcode[1]}(rtn={errRtn}) stateRtn={stateRtn}")
+            print(f"pkg.jt_cur_pos[5]: {pkg.jt_cur_pos[5]}")
+            time.sleep(0.5)
+
+
+    def main():
+        # Establish connection with the robot controller
+        rtn = AddRobotRealtimeState([
+            RobotState.WeldVoltage,
+            RobotState.WeldCurrent,
+        ])
+
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Wait for connection and data reception
+
+        # Run the desired test (uncomment one at a time)
+        # test_weld_set_param(robot)
+        test_weld_feedback(robot)
+        # Close connection
         robot.CloseRPC()
 
 

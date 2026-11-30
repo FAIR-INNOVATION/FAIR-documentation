@@ -976,56 +976,57 @@ Get End LUA Execution Enable Status
     */
     errno_t GetAxleLuaEnableStatus(int status[]);
 
-Set the enabled device types for the end-effector LUA
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: C++SDK-v2.1.5.0
+Set End LUA End Device Enable Type
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
 
     /**
-    * @brief Set the enabled device types for the end-effector LUA
-    * @param forceSensorEnable Force sensor enable status, 0-disabled; 1-enabled
-    * @param gripperEnable Gripper enable status, 0-disabled; 1-enabled
-    * @param IOEnable IO device enable status, 0-disabled; 1-enabled
-    * @param dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
-    * @return  Error code
+    * @brief Set the end LUA end device enable type
+    * @param forceSensorEnable Force sensor enable status, 0-not enabled; 1-enabled
+    * @param gripperEnable Gripper enable status, 0-not enabled; 1-enabled
+    * @param IOEnable IO device enable status, 0-not enabled; 1-enabled
+    * @param dexhandEnable Dexterous hand enable status, 0-not enabled; 1-enabled
+    * @param suckerEnable End suction cup device enable status, 0-not enabled; 1-enabled;
+    * Default -1: when not passed or passed as -1, it is sent with the original four parameters, compatible with unupgraded controllers
+    * @return Error code
     */
-    errno_t SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable);
+    errno_t SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable, int suckerEnable = -1);
 
-Get the enabled device types for the end-effector LUA
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: C++SDK-v2.1.5.0
+Get End LUA End Device Enable Type
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
         
     /**
-    * @brief Get the enabled device types for the end-effector LUA
-    * @param enable enable[0]:forceSensorEnable Force sensor enable status, 0-disabled; 1-enabled
-    * @param enable enable[1]:gripperEnable Gripper enable status, 0-disabled; 1-enabled
-    * @param enable enable[2]:IOEnable IO device enable status, 0-disabled; 1-enabled
-    * @param enable enable[3]:dexhandEnable Dexterous hand enable status, 0-disabled; 1-enabled
+    * @brief Get the end LUA end device enable type (including end suction cup)
+    * @param [out] forceSensorEnable Force sensor enable status, 0-not enabled; 1-enabled
+    * @param [out] gripperEnable Gripper enable status, 0-not enabled; 1-enabled
+    * @param [out] IOEnable IO device enable status, 0-not enabled; 1-enabled
+    * @param [out] dexhandEnable Dexterous hand device enable status, 0-not enabled; 1-enabled
+    * @param [out] suckerEnable End suction cup device enable status, 0-not enabled; 1-enabled
     * @return Error code
     */
-    errno_t GetAxleLuaEnableDeviceType(int* forceSensorEnable, int* gripperEnable, int* IOEnable, int* dexhandEnable);
+    errno_t GetAxleLuaEnableDeviceType(int& forceSensorEnable, int& gripperEnable, int& IOEnable, int& dexhandEnable, int& suckerEnable);
 
-Get the currently configured end-effector devices
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: C++SDK-v2.1.5.0
+Get Currently Configured End Devices
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
 
     /**
-    * @brief Get the currently configured end-effector devices
-    * @param [out] forceSensorEnable Force sensor enabled device number, 0-disabled; 1-enabled
-    * @param [out] gripperEnable Gripper enabled device number, 0-disabled; 1-enabled
-    * @param [out] IODeviceEnable IO device enabled device number, 0-disabled; 1-enabled
-    * @param [out] decHandEnable Dexterous hand enabled device number, 0-disabled; 1-enabled
+    * @brief Get the currently configured end devices (including end suction cup)
+    * @param [out] forceSensorEnable Force sensor enabled device number, 0-not enabled; 1-enabled
+    * @param [out] gripperEnable Gripper enabled device number, 0-not enabled; 1-enabled
+    * @param [out] IODeviceEnable IO device enabled device number, 0-not enabled; 1-enabled
+    * @param [out] decHandEnable Dexterous hand enabled device number, 0-not enabled; 1-enabled
+    * @param [out] suckerEnable End suction cup enabled device number, 0-not enabled; 1-enabled (items 40~47 of the comma string)
     * @return Error code
     */
-    errno_t GetAxleLuaEnableDevice(int forceSensorEnable[], int gripperEnable[], int IODeviceEnable[], int decHandEnable[]);
+    errno_t GetAxleLuaEnableDevice(std::vector<int>& forceSensorEnable, std::vector<int>& gripperEnable, std::vector<int>& IODeviceEnable, std::vector<int>& decHandEnable, std::vector<int>& suckerEnable);
 
 Set the enabled gripper action control functions
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2534,4 +2535,228 @@ End-Effector Dexterous Hand Configuration and Motion Code Example
     }
     printf("Test completed (function switch set/read + activation + 10 reciprocating motions).");
     return 0;
+    }    
+
+Set Enable End Suction Cup Action Control Function Codes
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set enable end suction cup action control function codes
+    * @param [in] id Station number
+    * @param [in] func Function code array, length 16, indices 0~15 correspond to Bit0~Bit15:
+    * 0-suction cup initialization; 1-set channel 1 maximum vacuum; 2-set channel 1 minimum vacuum;
+    * 3-set channel 2 maximum vacuum; 4-set channel 2 minimum vacuum; 5-read channel 1 status; 6-read channel 2 status;
+    * 7-read initialization status; 8-read fault code; 9-read channel 1 actual vacuum; 10-read channel 2 actual vacuum;
+    * 11-channel 1 control enable; 12-channel 2 control enable;
+    * Each item: 0-not enabled; 1-enabled
+    * @return Error code
+    */
+    errno_t SetAxleSuckerFunc(int id, const std::vector<int>& func);
+
+Get End Suction Cup Action Control Function Codes
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Get end suction cup action control function codes
+    * @param [in] id Station number
+    * @param [out] func Function code array, length 16, indices 0~15 correspond to Bit0~Bit15, meaning same as SetAxleSuckerFunc
+    * @return Error code
+    */
+    errno_t GetAxleSuckerFunc(int id, std::vector<int>& func);
+
+Set End Suction Cup Control Parameters
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set end suction cup control parameters
+    * @param [in] id Station number
+    * @param [in] channel Channel enable, length 4: channel[0]=1-enabled, 0-not enabled (indices 0-3 correspond to channel 1-channel 4)
+    * @param [in] minPress Minimum vacuum, length 4
+    * @param [in] maxPress Maximum vacuum (suction cup error code), length 4
+    * @param [in] time Timeout time (ms)
+    * @return Error code
+    */
+    errno_t SetAxleSuckerCtrl(int id, const std::vector<int>& channel, const std::vector<int>& minPress, const std::vector<int>& maxPress, int time);
+
+Activate/Reset Suction Cup
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Activate/reset suction cup
+    * @param [in] id Station number
+    * @param [in] act 1-activate; 0-reset
+    * @return Error code
+    */
+    errno_t SetAxleSuckerAct(int id, int act);
+
+Get End Suction Cup Status
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Get end suction cup status
+    * @param [in] channel Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    * @param [out] enable Activation status
+    * @param [out] done Suction completion status
+    * @param [out] vacuumValue Vacuum value
+    * @param [out] error Suction cup error code
+    * @return Error code
+    */
+    errno_t GetAxleSuckerState(int channel, int& enable, int& done, int& vacuumValue, int& error);
+
+Wait for End Suction Cup Suction Completion Signal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Wait for end suction cup suction completion signal
+    * @param [in] channel Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    * @param [in] timeout Timeout time (ms), -1 means wait forever
+    * @param [in] state State: 0-no object suctioned; 1-object suctioned; 2-object detached
+    * @param [in] strategy Timeout strategy: 0-error stop; 1-continue running
+    * @return Error code
+    */
+    errno_t WaitAxleSuckerState(int channel, int timeout, int state, int strategy);
+
+End Suction Cup Interface Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    void TestAxleSucker()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.57.2");
+        if (rtn != 0)
+        {
+            return;
+        }
+        JointPos j1(168.610, -49.414, 19.171, -59.520, -90.466, -9.516);
+        JointPos j2(168.610, -53.606, 31.351, -67.508, -90.466, -9.516);
+        DescPose d1(725.139, -42.866, 573.293, 179.690, -0.420, -91.872);
+        DescPose d2(725.147, -42.866, 543.279, 179.689, -0.421, -91.872);
+        ExaxisPos ex(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        int id = 1;                                 // Station number
+        // End device enable: enable the end suction cup and read back to confirm (when the suction cup parameter is not passed, it is still sent with the original four parameters)
+        int forceEn = 0;
+        int gripEn = 0;
+        int ioEn = 0;
+        int dexEn = 0;
+        int suckEn = 0;
+        rtn = robot.GetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, suckEn);
+        std::cout << "GetAxleLuaEnableDeviceType rtn=" << rtn
+            << ", force=" << forceEn
+            << ", gripper=" << gripEn
+            << ", io=" << ioEn
+            << ", dexhand=" << dexEn
+            << ", sucker=" << suckEn << std::endl;
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, 1);
+        std::cout << "SetAxleLuaEnableDeviceType(sucker=1): " << rtn << std::endl;
+        rtn = robot.GetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, suckEn);
+        std::cout << "GetAxleLuaEnableDeviceType(after set) rtn=" << rtn
+            << ", sucker=" << suckEn << std::endl;
+        std::vector<int> forceArr(8, 0);
+        std::vector<int> gripperArr(8, 0);
+        std::vector<int> ioArr(8, 0);
+        std::vector<int> dexArr(8, 0);
+        std::vector<int> suckArr(8, 0);
+        rtn = robot.GetAxleLuaEnableDevice(forceArr, gripperArr, ioArr, dexArr, suckArr);
+        std::cout << "GetAxleLuaEnableDevice rtn=" << rtn << ", sucker=[";
+        for (size_t i = 0; i < suckArr.size(); i++)
+        {
+            if (i > 0) std::cout << ",";
+            std::cout << suckArr[i];
+        }
+        std::cout << "]" << std::endl;
+        // Function code array func[0]~func[12] corresponds to Bit0~Bit12, all enabled
+        // Among them, func[11]=Bit11-channel 1 control enable, func[12]=Bit12-channel 2 control enable
+        std::vector<int> suckerFunc(16, 0);
+        for (int i = 0; i <= 12; i++)
+        {
+            suckerFunc[i] = 1;
+        }
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc);
+        std::cout << "SetAxleSuckerFunc: " << rtn << std::endl;
+        // Read back the 16 function codes: func[11]/func[12] are channel 1/channel 2 control enable
+        std::vector<int> funcValue(16, 0);
+        rtn = robot.GetAxleSuckerFunc(id, funcValue);
+        std::cout << "GetAxleSuckerFunc rtn=" << rtn << ", value=[";
+        for (size_t i = 0; i < funcValue.size(); i++)
+        {
+            if (i > 0) std::cout << ",";
+            std::cout << funcValue[i];
+        }
+        std::cout << "]" << std::endl;
+        rtn = robot.SetAxleSuckerAct(id, 0);        // 0-reset
+        std::cout << "SetAxleSuckerAct(0): " << rtn << std::endl;
+        rtn = robot.SetAxleSuckerAct(id, 1);        // 1-activate
+        std::cout << "SetAxleSuckerAct(1): " << rtn << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        rtn = robot.MoveL(&j2, &d2, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        std::cout << "moveL errcode:" << rtn << std::endl;
+        std::vector<int> channel = { 1, 1, 0, 0 };               // 1-enabled; 0-not enabled
+        std::vector<int> minPress = { 60, 60, 0, 0 };            // Minimum vacuum
+        std::vector<int> maxPress = { 70, 70, 0, 0 };            // Maximum vacuum
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000);
+        std::cout << "SetAxleSuckerCtrl: " << rtn << std::endl;
+        // Wait for channel 1 (channel=0) to suction an object:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0);
+        // Wait for channel 2 (channel=1) to suction an object:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0);
+        std::cout << "WaitAxleSuckerState: " << rtn << std::endl;
+        int count = 10;
+        for (int i = 0; i < count; i++)
+        {
+            // channel 0~3 correspond to channel 1~channel 4 in order; here the data of the first two channels is printed
+            for (int ch = 0; ch < 2; ch++)
+            {
+                int enable = 0;
+                int done = 0;
+                int vacuumValue = 0;
+                int error = 0;
+                rtn = robot.GetAxleSuckerState(ch, enable, done, vacuumValue, error);
+                std::cout << "[" << i + 1 << "/" << count << "] Channel" << ch + 1 << "(channel=" << ch << ")"
+                    << " rtn=" << rtn
+                    << ", enable=" << enable
+                    << ", done=" << done
+                    << ", vacuumValue=" << vacuumValue
+                    << ", error=" << error << std::endl;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        }
+        rtn = robot.MoveL(&j1, &d1, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        std::cout << "moveL errcode:" << rtn << std::endl;
+        // Close the channels after waiting: the original channel value is {1,1,0,0} (enabled), so it must be reassigned to all off
+        channel = { 0, 0, 0, 0 };
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000);
+        std::cout << "SetAxleSuckerCtrl(close channels after waiting): " << rtn << std::endl;
+        // Wait for channel 1 (channel=0) to release the object:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0);
+        // Wait for channel 2 (channel=1) to release the object:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0);
+        std::cout << "WaitAxleSuckerState: " << rtn << std::endl;
+        robot.CloseRPC();
+        robot.Sleep(1000);
     }    

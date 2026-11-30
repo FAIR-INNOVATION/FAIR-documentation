@@ -2592,21 +2592,209 @@ As shown below, the default control type for laser welding instructions is "Digi
 
 .. centered:: Figure 8.6-49 Generate Welding Program
 
-Attachment 1: Robot UDP Communication Protocol
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Miller Welder Communication Adaptation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. warning::
-  1) CRC check method: Uses modbus 16 check but only takes the lower 8 bits for verification. The data areas for verification are D100-D176, D200-D273.
+Overview
++++++++++++++++++++++++++++++++++++++
+This user manual explains using the currently adapted Miller Auto Deltaweld arc welding machine as an example. The robot performs welding control through the "UDP Digital Communication Protocol". The FAIR robot itself does not directly drive the Miller welder but relays through a PLC. The robot periodically sends process parameters and status values to the PLC via UDP; the PLC then converts these data into the EtherNet/IP assembly words required by the welder and writes them to the welder, while reading back the welder's actual values and status and returning them to the robot in the same UDP frame. The entire link is as follows: robot controller—UDP—PLC—EtherNet/IP—Miller Auto Deltaweld power source. Essentially, the robot performs UDP communication with the PLC; the robot transmits control data to the PLC via UDP communication, and the PLC further controls the welder via EIP, while the PLC collects actual Miller welding feedback parameters and feeds them back to the robot.
 
-  2) Arc Tracking: The actual current feedback converts the actual current obtained by the PLC from the welder into an analog value of 0-4095 and transmits it to the analog channel 0 of the UDP data protocol, i.e., D168.
+Compared with the original "UDP Digital Communication Protocol" welder, the main differences this time are four points: first, two configuration items, welder type and welder manufacturer, are added to distinguish the ownership and meaning of the data areas; second, a configurable custom data word section is set aside in the UDP frame for sending wire feed speed, arc length, arc control, and program slot number; third, the Miller welder setting parameter LUA is changed from "current plus voltage" to "wire feed speed plus voltage or arc length"; fourth, the status feedback of actual wire feed speed and several dedicated fault codes are added. Other configuration items are completely consistent with the original UDP-based welder communication configuration. The robot UDP communication protocol content is shown in Annex 1.
 
-  3) Speed conversion logic: Robot issued speed (unit mm/s) V ÷ lead × 60 = V';
-     PLC converts the robot issued speed V' × encoder resolution ÷ 60 = V" (unit pulse/s).
+Welder Type and Manufacturer Configuration
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Compared with the original UDP welder, the Miller welder adaptation adds two configuration items, welder type and welder manufacturer, to distinguish the ownership and meaning of the data areas. When Megmeet, OTC, or Panasonic welders are selected in arc welding, the original page and protocol remain unchanged; selecting the Miller welder uses the new page and protocol adapted this time.
+
+Welder Type
+********************************************************
+On the "Initial Settings" -> "Peripherals" -> "Welder" page, first select the welder type, choosing "Arc Welding" or "Laser Welding". This selection determines who uses the two data areas D242 to D253 and D145 to D159 in the UDP frame: when laser welding is selected, these two sections follow the original laser parameter definitions; when arc welding is selected, these two sections become configurable custom data words.
+
+The factory default welder type is arc welding. After modifying the welder type, you need to re-enter the page to confirm whether the parameter display matches the selected type; switching types changes the page's parameter items and status items.
+
+.. figure:: robot_peripherals/331.png
+   :align: center
+   :width: 6in 
+
+.. centered:: Figure 8.6-50 Welder Type Configuration Page
+
+Welder Manufacturer
+********************************************************
+Under the arc welding type, continue to select the welder manufacturer. The manufacturer drop-down box includes the existing Megmeet, OTC, Panasonic, and the newly added Miller welder. When different manufacturers are selected, the parameter names, units, and value ranges displayed on the page change with the manufacturer, and the robot writes the corresponding manufacturer code into the D254 word of the UDP frame, based on which the PLC selects the parsing rules.
+
+The manufacturer code convention is: arc welders use 101 to 104, where 101 is Megmeet, the factory default; laser welders use 1001. The specific values can be viewed in the configuration file. If you need to check with the PLC, the manufacturer name displayed on the page and the code in the configuration file shall prevail.
+
+.. note:: Note: Welder type and welder manufacturer are two layers of configuration. The type determines which data area is used, and the manufacturer determines which parameters are placed in this data area and how they are interpreted. Both must be consistent with the actually connected welder; otherwise, the PLC will parse according to the wrong rules, manifesting as disordered parameters or status not refreshing.
+
+.. figure:: robot_peripherals/332.png
+   :align: center
+   :width: 4in 
+
+.. centered:: Figure 8.6-51 Welder Manufacturer Page
+
+UDP Custom Control/Status Word Configuration
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+After selecting the Miller welder, the page provides a "UDP Custom Control/Status Word" configuration entry. The system presets a default mapping: the four downlink parameters occupy protocol sequence numbers 44 to 47 in order, i.e., D242 to D245; the actual wire feed speed feedback occupies sequence number 47, i.e., D145.
+
+.. centered:: Table 3-1 Default Configuration of Miller Welder UDP Control/Status Words
+
+.. list-table:: 
+   :widths: 10 10 10 10
+   :header-rows: 1
+   :align: center
+
+   * - Name
+     - Direction
+     - Protocol Sequence No.
+     - PLC Address
+
+   * - Wire Feed Speed
+     - Downlink
+     - 44
+     - D242
+
+   * - Arc Length
+     - Downlink
+     - 45
+     - D243
+
+   * - Arc Control
+     - Downlink
+     - 46
+     - D244
+
+   * - Program Slot Number
+     - Downlink
+     - 47
+     - D245
+
+   * - Actual Wire Feed Speed
+     - Feedback
+     - 47
+     - D145
+
+All mappings can be modified; after modification, they are written to the configuration file and saved on power-off. The available protocol sequence number ranges and constraints are as follows:
+
+- The available sequence numbers for the downlink direction are 44 to 55, corresponding to D242 to D253, a total of 12 words.
+- The available sequence numbers for the feedback direction are 47 to 61, corresponding to D145 to D159, a total of 15 words.
+- The interval occupied by any one parameter must fall completely within the above ranges, and the intervals of any two parameters must not overlap.
+- Unconfigured parameters are not written to the corresponding addresses; those addresses retain the original content of other functions.
+
+Example: Change the four downlink parameters to 48 to 51, and they will occupy D246 to D249; change the wire feed speed feedback to 61, and it occupies D159. After modification, it needs to be synchronized with the parsing table on the PLC side; otherwise, the PLC still takes values from the old positions.
+
+Click "Configure" to enter the custom word configuration interface, select the protocol sequence number and encoding method corresponding to each parameter, and click Save. After configuration is complete, return to the welder main page, send values in the debugging area, and observe whether the corresponding PLC addresses update in real time; modify the values of the feedback addresses on the PLC side and observe whether the page feedback changes accordingly.
+
+.. figure:: robot_peripherals/333.png
+   :align: center
+   :width: 6in 
+
+.. centered:: Figure 8.6-52 UDP Control/Status Word Configuration Page
+
+Miller Welder Page and LUA Function Description
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+After selecting the Miller welder, the page is adjusted based on the original welder page: five configuration items are added—wire feed speed, welding voltage or arc length, arc control, program slot number, and welding prohibition—while the welding current item is hidden. The pages of the original three manufacturers, Megmeet, OTC, and Panasonic, remain unchanged.
+
+The reason for hiding welding current is that the Miller welder does not accept current settings; its control method is wire feed speed plus voltage or arc length, and the welding current is jointly determined by wire feed speed and voltage.
+
+.. centered:: Table 4-1 Description of Miller Welder-Specific Parameters
+  
+.. list-table:: 
+   :widths: 10 10 10
+   :header-rows: 1
+   :align: center
+   
+   * - Parameter
+     - Description
+     - Corresponding Interaction Quantity
+   
+   * - Wire Feed Speed
+     - Main control quantity of the welder, determines wire feed speed
+     - Default UDP control word 44 downlink
+   
+   * - Welding Voltage or Arc Length
+     - PLC automatically switches meaning and unit according to current process
+     - Default UDP control word 45 downlink
+   
+   * - Arc Control
+     - 25 is default, affects arc softness/hardness
+     - Default UDP control word 46 downlink
+   
+   * - Program Slot Number
+     - Corresponds to 8 welding programs inside the welder
+     - Default UDP control word 47 downlink
+   
+   * - Wire Feed Speed Feedback
+     - Obtains the welder's wire feed speed feedback in real time
+     - Default UDP status word 47 feedback
+   
+   * - Welding Prohibition
+     - When enabled, no arc, no wire feed, no gas
+     - Default AUX-DO18 downlink
+   
+   * - Synergic Status Feedback
+     - 0-non-synergic 1-synergic
+     - AUX-DI status feedback
+
+Miller Welder IO Configuration
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Select the welder status signal DI input port and the welder control signal DO output port, and click the "Configure" button. The meaning of each signal is basically consistent with the original page, with two new items added.
+
+(1) Extended DI synergic status, default -1 not configured; the corresponding AUX-DI can be selected to obtain the current welder synergic status. In non-synergic mode welding voltage takes effect; in synergic mode arc length takes effect.
+(2) Extended DO welding prohibition configuration, default AUX-DO18, used to configure the Miller welder's "welding prohibition" function. When enabled, the welder does not arc, feed wire, or supply gas, allowing virtual debugging. Meanwhile, after detecting this DO, the PLC side sets the arc-success DI to 1 after the robot sends the "arc start" command and sets the DI to 0 after sending the "arc stop" command.
+
+.. figure:: robot_peripherals/334.png
+   :align: center
+   :width: 4in 
+
+.. centered:: Figure 8.6-54 Miller Welder IO Configuration Page
+
+Miller Welder Debugging and Status Feedback Page
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+The parameters of the Miller welder differ greatly from the robot's existing adapted welders, so the welder debugging page has some changes compared with the original welder page. First, the Miller welder does not currently support configuration of welder process parameters on the robot side; the process parameter number is not selectable and is fixed at 0. Users can configure the welder-side process parameter group by sending the program slot number (the original page process parameters are not affected; only when the Miller welder is selected are they affected). Second, debugging configurations for "welding prohibition", "wire feed speed", and "program slot number" are added. After confirming that the IO configuration and UDP control word configuration match the PLC program, you can directly send and verify on the debugging page. Other debugging commands such as "arc start/arc stop", "forward wire feed", "reverse wire feed", and "gas supply" are consistent with the original page.
+
+.. figure:: robot_peripherals/335.png
+   :align: center
+   :width: 4in 
+
+.. centered:: Figure 8.6-55 Miller Welder Debugging Page
+
+The right side of the page displays the real-time status of the welder, including actual voltage, actual current, actual wire feed speed, synergic status, welder manufacturer, and communication type. Among them, the actual wire feed speed is newly added this time, used to display the current feedback wire feed speed; the synergic status is a read-only flag indicating whether the current process state is synergic or non-synergic.
+
+.. figure:: robot_peripherals/336.png
+   :align: center
+   :width: 3in 
+
+.. centered:: Figure 8.6-56 Miller Welder Status Feedback Page
+
+Miller Welder LUA Program Description
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+After completing the Miller welder parameter configuration and debugging, you can write LUA programs through "Teach Program" -> "Program Programming" -> "Welding" -> "Digital Communication Protocol (UDP)" using LUA functions. Currently only the Digital Communication Protocol (UDP) is supported; other communication methods are not yet supported. The LUA programs currently supported for the Miller welder include: "Arc Start", "Arc Stop", "Welding Voltage", "Welding Wire Feed Speed", "Welding Arc Length", "Welding Arc Control Value", "Gas Supply", "Gas Off", "Forward Wire Feed", "Stop Forward Wire Feed", "Reverse Wire Feed", "Stop Reverse Wire Feed", "Welder Control Mode", "Welder Program Slot Number", "Welder Welding Prohibition Start", and "Welder Welding Prohibition Stop".
+
+.. figure:: robot_peripherals/337.png
+   :align: center
+   :width: 6in 
+
+.. centered:: Figure 8.6-57 Miller Welder LUA Program
+
+Annex 1: Robot UDP Communication Protocol
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. warning:: 
+  1) CRC verification method: modbus 16 verification is used, but only the lower 8 bits are taken for verification of data areas D100-D176 and D200-D273.
+
+  2) Arc tracking: the actual current feedback converts the actual current of the welder obtained by the PLC into an analog quantity of 0-4095 and transmits it to analog channel 0 of the UDP data protocol, i.e., D168.
+
+  3) Speed conversion logic: robot downlink speed (unit mm/s) V÷lead×60=V';
+
+    The PLC converts the robot downlink speed: V'×encoder resolution÷60=V" unit (pulse/s).
 
 Robot Controller -> PLC
-++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++
 
-.. list-table::
+.. list-table:: 
    :widths: 10 10 10 10 20
    :header-rows: 1
    :align: center
@@ -2626,463 +2814,469 @@ Robot Controller -> PLC
    * - 2
      - D200
      - INT
-     -
+     - 
      - 1# Motor Control Word
 
    * - 3
      - D201
      - DINT
-     -
+     - 
      - 1# Target Position Input
 
    * - 4
      - D202
      - DINT
-     -
+     - 
      - 1# Target Position Input
 
    * - 5
      - D203
      - INT
-     -
+     - 
      - 1# Homing Control Word
 
    * - 6
      - D204
      - DINT
-     -
+     - 
      - 1# Homing High Speed Input
 
    * - 7
      - D205
      - DINT
-     -
+     - 
      - 1# Homing High Speed Input
 
    * - 8
      - D206
      - DINT
-     -
+     - 
      - 1# Homing Low Speed Input
 
    * - 9
      - D207
      - DINT
-     -
+     - 
      - 1# Homing Low Speed Input
 
    * - 10
      - D208
      - DINT
-     -
+     - 
      - 1# Position Offset (Reserved)
 
    * - 11
      - D209
      - DINT
-     -
+     - 
      - 1# Position Offset (Reserved)
 
    * - 12
      - D210
      - DINT
-     -
+     - 
      - 1# Speed Offset (Reserved)
 
    * - 13
      - D211
      - DINT
-     -
+     - 
      - 1# Speed Offset (Reserved)
 
    * - 14
      - D212
      - DINT
-     -
+     - 
      - 1# Torque Offset (Reserved)
 
    * - 15
      - D213
      - DINT
-     -
+     - 
      - 1# Torque Offset (Reserved)
 
    * - 16
      - D214
      - INT
-     -
+     - 
      - 2# Motor Control Word
 
    * - 17
      - D215
      - DINT
-     -
+     - 
      - 2# Target Position Input
 
    * - 18
      - D216
      - DINT
-     -
+     - 
      - 2# Target Position Input
 
    * - 19
      - D217
      - INT
-     -
+     - 
      - 2# Homing Control Word
 
    * - 20
      - D218
      - DINT
-     -
+     - 
      - 2# Homing High Speed Input
 
    * - 21
      - D219
      - DINT
-     -
+     - 
      - 2# Homing High Speed Input
 
    * - 22
      - D220
      - DINT
-     -
+     - 
      - 2# Homing Low Speed Input
 
    * - 23
      - D221
      - DINT
-     -
+     - 
      - 2# Homing Low Speed Input
 
    * - 24
      - D222
      - DINT
-     -
+     - 
      - 2# Position Offset (Reserved)
 
    * - 25
      - D223
      - DINT
-     -
+     - 
      - 2# Position Offset (Reserved)
 
    * - 26
      - D224
      - DINT
-     -
+     - 
      - 2# Speed Offset (Reserved)
 
    * - 27
      - D225
      - DINT
-     -
+     - 
      - 2# Speed Offset (Reserved)
 
    * - 28
      - D226
      - DINT
-     -
+     - 
      - 2# Torque Offset (Reserved)
 
    * - 29
      - D227
      - DINT
-     -
+     - 
      - 2# Torque Offset (Reserved)
 
    * - 30
      - D228
      - INT
-     -
+     - 
      - 3# Motor Control Word
-
+  
    * - 31
      - D229
      - DINT
-     -
+     - 
      - 3# Target Position Input
 
    * - 32
      - D230
      - DINT
-     -
+     - 
      - 3# Target Position Input
 
    * - 33
      - D231
      - INT
-     -
+     - 
      - 3# Homing Control Word
 
    * - 34
      - D232
      - DINT
-     -
+     - 
      - 3# Homing High Speed Input
 
    * - 35
      - D233
      - DINT
-     -
+     - 
      - 3# Homing High Speed Input
 
    * - 36
      - D234
      - DINT
-     -
+     - 
      - 3# Homing Low Speed Input
 
    * - 37
      - D235
      - DINT
-     -
+     - 
      - 3# Homing Low Speed Input
 
    * - 38
      - D236
      - DINT
-     -
+     - 
      - 3# Position Offset (Reserved)
 
    * - 39
      - D237
      - DINT
-     -
+     - 
      - 3# Position Offset (Reserved)
 
    * - 40
      - D238
      - DINT
-     -
+     - 
      - 3# Speed Offset (Reserved)
 
    * - 41
      - D239
      - DINT
-     -
+     - 
      - 3# Speed Offset (Reserved)
 
    * - 42
      - D240
      - DINT
-     -
+     - 
      - 3# Torque Offset (Reserved)
 
    * - 43
      - D241
      - DINT
-     -
+     - 
      - 3# Torque Offset (Reserved)
 
    * - 44
      - D242
      - INT
      - 
-     - Scanning speed (laser welding machine)
+     - Scan Speed (Laser Welder) / Wire Feed Speed (Arc)
   
    * - 45
      - D243
      - DINT
      - 
-     - Scanning width (laser welding machine)
+     - Scan Width (Laser Welder) / Arc Length (Arc)
 
    * - 46
      - D244
      - DINT
      - 
-     - Peak power (laser welding machine)
+     - Peak Power (Laser Welder) / Arc Control (Arc)
 
    * - 47
      - D245
      - INT
      - 
-     - Duty cycle (laser welding machine)
+     - Duty Cycle (Laser Welder) / Program Slot Number (Arc)
 
    * - 48
      - D246
      - DINT
      - 
-     - Scanning frequency (laser welding machine)
+     - Scan Frequency (Laser Welder) / Custom Word (Arc)
 
    * - 49
      - D247
      - DINT
      - 
-     - Scanning frequency (laser welding machine)
+     - Scan Frequency (Laser Welder) / Custom Word (Arc)
 
    * - 50
      - D248
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 51
      - D249
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 52
      - D250
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 53
      - D251
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 54
      - D252
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 55
      - D253
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 56
      - D254
      - INT
-     - 
-     - Laser welding machine reserved
+     - 101~104 Arc Welder; 1001 Laser Welder
+     - | Welder Manufacturer
+       | 101-Megmeet
+       | 102-OTC
+       | 103-Panasonic
+       | 104-Miller
+       | 1001-Everlast Laser Welder
 
    * - 57
      - D255
      - INT
-     -
-     - Welding Mode Setting (0-DC Mono, 1-Pulse Mono, 2-JOB Mode, 3-Local Control Mode, 4-Separate Mode, 5-CC/CV, 6-TIG, 7-CMT Mode)
+     - 
+     - Welding Mode Setting (0-DC Synergic, 1-Pulse Synergic, 2-JOB Mode, 3-Near Control Mode, 4-Separate Mode, 5-CC/CV, 6-TIG, 7-CMT Mode)
 
    * - 58
      - D256
      - INT
-     -
-     - General Output DO(0-15)
+     - 
+     - Normal Output DO(0-15)
 
    * - 59
      - D257
      - INT
-     -
-     - General Output DO(16-31)
+     - 
+     - Normal Output DO(16-31)
 
    * - 60
      - D258
      - INT
-     -
-     - General Output DO(32-47)
+     - 
+     - Normal Output DO(32-47)
 
    * - 61
      - D259
      - INT
-     -
-     - General Output DO(48-63)
+     - 
+     - Normal Output DO(48-63)
 
    * - 62
      - D260
      - INT
-     -
-     - General Output DO(64-79)
+     - 
+     - Normal Output DO(64-79)
 
    * - 63
      - D261
      - INT
-     -
-     - General Output DO(80-95)
+     - 
+     - Normal Output DO(80-95)
 
    * - 64
      - D262
      - INT
-     -
+     - 
      - High-Speed Output DO(96-111)
 
    * - 65
      - D263
      - INT
-     -
+     - 
      - High-Speed Output DO(112-127)
 
    * - 66
      - D264
      - INT
-     -
+     - 
      - Analog Output AO0
 
    * - 67
      - D265
      - INT
-     -
+     - 
      - Analog Output AO1
 
    * - 68
      - D266
      - INT
-     -
+     - 
      - Analog Output AO2
 
    * - 69
      - D267
      - INT
-     -
+     - 
      - Analog Output AO3
 
    * - 70
      - D268
      - REAL
-     -
-     - Issued Welding Voltage
+     - 
+     - Downlink Welding Voltage
 
    * - 71
      - D269
      - REAL
-     -
-     - Issued Welding Voltage
+     - 
+     - Downlink Welding Voltage
 
    * - 72
      - D270
      - REAL
-     -
-     - Issued Welding Current
+     - 
+     - Downlink Welding Current
 
    * - 73
      - D271
      - REAL
-     -
-     - Issued Welding Current
+     - 
+     - Downlink Welding Current
 
    * - 74
      - D272
      - REAL
-     -
-     - Packet Loss Detection Cycle
+     - 
+     - Packet Loss Detection Period
 
    * - 75
      - D273
      - INT
-     -
-     - Number of Lost Packets
+     - 
+     - Packet Loss Count
 
    * - 76
      - D274
      - INT
-     -
+     - 
      - Frame Count (0-255)
 
    * - 77
      - D275
      - INT
-     -
+     - 
      - CRC Check Code
 
 PLC -> Robot Controller
-++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++
 
-.. list-table::
+
+.. list-table:: 
    :widths: 10 10 10 10 20
    :header-rows: 1
    :align: center
@@ -3102,476 +3296,497 @@ PLC -> Robot Controller
    * - 2
      - D100
      - INT
-     -
+     - 
      - 1# Motor Status Word
 
    * - 3
      - D101
      - DINT
-     -
+     - 
      - 1# Current Position
 
    * - 4
      - D102
      - DINT
-     -
+     - 
      - 1# Current Position
 
    * - 5
      - D103
      - INT
-     -
+     - 
      - 1# Homing Status Word
 
    * - 6
      - D104
      - DINT
-     -
+     - 
      - 1# Homing High Speed Feedback
 
    * - 7
      - D105
      - DINT
-     -
+     - 
      - 1# Homing High Speed Feedback
 
    * - 8
      - D106
      - DINT
-     -
+     - 
      - 1# Homing Low Speed Feedback
 
    * - 9
      - D107
      - DINT
-     -
+     - 
      - 1# Homing Low Speed Feedback
 
    * - 10
      - D108
      - INT
-     -
+     - 
      - 1# Fault Code
 
    * - 11
      - D109
      - DINT
-     -
+     - 
      - 1# Following Deviation (Reserved)
 
    * - 12
      - D110
      - DINT
-     -
+     - 
      - 1# Following Deviation (Reserved)
 
    * - 13
      - D111
      - DINT
-     -
+     - 
      - 1# Speed Feedback (Reserved)
 
    * - 14
      - D112
      - DINT
-     -
+     - 
      - 1# Speed Feedback (Reserved)
 
    * - 15
      - D113
      - DINT
      - 
-     - 1# Real-time torque (reserved) Transmit the motor torque to the host computer after multiplying the output value after the reduction ratio by 100
+     - 1# Real-Time Torque (Reserved) Transmits the motor torque output value after the reduction ratio ×100 to the host
 
    * - 16
      - D114
      - DINT
      - 
-     - 1# Real-time torque (reserved) Transmit the motor torque to the host computer after multiplying the output value after the reduction ratio by 100
+     - 1# Real-Time Torque (Reserved) Transmits the motor torque output value after the reduction ratio ×100 to the host
 
    * - 17
      - D115
      - INT
-     -
+     - 
      - 2# Motor Status Word
 
    * - 18
      - D116
      - DINT
-     -
+     - 
      - 2# Current Position
 
    * - 19
      - D117
      - DINT
-     -
+     - 
      - 2# Current Position
 
    * - 20
      - D118
      - INT
-     -
+     - 
      - 2# Homing Status Word
 
    * - 21
      - D119
      - DINT
-     -
+     - 
      - 2# Homing High Speed Feedback
 
    * - 22
      - D120
      - DINT
-     -
+     - 
      - 2# Homing High Speed Feedback
 
    * - 23
      - D121
      - DINT
-     -
+     - 
      - 2# Homing Low Speed Feedback
 
    * - 24
      - D122
      - DINT
-     -
+     - 
      - 2# Homing Low Speed Feedback
 
    * - 25
      - D123
      - INT
-     -
+     - 
      - 2# Fault Code
 
    * - 26
      - D124
      - DINT
-     -
+     - 
      - 2# Following Deviation (Reserved)
 
    * - 27
      - D125
      - DINT
-     -
+     - 
      - 2# Following Deviation (Reserved)
 
    * - 28
      - D126
      - DINT
-     -
+     - 
      - 2# Speed Feedback (Reserved)
 
    * - 29
      - D127
      - DINT
-     -
+     - 
      - 2# Speed Feedback (Reserved)
 
    * - 30
      - D128
      - DINT
-     -
-     - 2# Real-time Torque (Reserved)
-
+     - 
+     - 2# Real-Time Torque (Reserved)
+  
    * - 31
      - D129
      - DINT
-     -
-     - 2# Real-time Torque (Reserved)
+     - 
+     - 2# Real-Time Torque (Reserved)
 
    * - 32
      - D130
      - INT
-     -
+     - 
      - 3# Motor Status Word
 
    * - 33
      - D131
      - DINT
-     -
+     - 
      - 3# Current Position
 
    * - 34
      - D132
      - DINT
-     -
+     - 
      - 3# Current Position
 
    * - 35
      - D133
      - INT
-     -
+     - 
      - 3# Homing Status Word
 
    * - 36
      - D134
      - DINT
-     -
+     - 
      - 3# Homing High Speed Feedback
 
    * - 37
      - D135
      - DINT
-     -
+     - 
      - 3# Homing High Speed Feedback
 
    * - 38
      - D136
      - DINT
-     -
+     - 
      - 3# Homing Low Speed Feedback
 
    * - 39
      - D137
      - DINT
-     -
+     - 
      - 3# Homing Low Speed Feedback
 
    * - 40
      - D138
      - DINT
-     -
+     - 
      - 3# Fault Code
 
    * - 41
      - D139
      - DINT
-     -
+     - 
      - 3# Following Deviation (Reserved)
 
    * - 42
      - D140
      - DINT
-     -
+     - 
      - 3# Following Deviation (Reserved)
 
    * - 43
      - D141
      - DINT
-     -
+     - 
      - 3# Speed Feedback (Reserved)
 
    * - 44
      - D142
      - DINT
-     -
+     - 
      - 3# Speed Feedback (Reserved)
-
+  
    * - 45
      - D143
      - DINT
-     -
-     - 3# Real-time Torque (Reserved)
+     - 
+     - 3# Real-Time Torque (Reserved)
 
    * - 46
      - D144
      - DINT
-     -
-     - 3# Real-time Torque (Reserved)
+     - 
+     - 3# Real-Time Torque (Reserved)
 
    * - 47
      - D145
      - INT
      - 
-     - Scanning speed (laser welding machine)
+     - Scan Speed (Laser Welder) / Actual Wire Feed Speed (Arc)
 
    * - 48
      - D146
      - DINT
      - 
-     - Scanning width (laser welding machine)
+     - Scan Width (Laser Welder) / Custom Word (Arc)
 
    * - 49
      - D147
      - DINT
      - 
-     - Peak power (laser welding machine)
+     - Peak Power (Laser Welder) / Custom Word (Arc)
 
    * - 50
      - D148
      - INT
      - 
-     - Duty cycle (laser welding machine)
+     - Duty Cycle (Laser Welder) / Custom Word (Arc)
 
    * - 51
      - D149
      - DINT
      - 
-     - Scanning frequency (laser welding machine)
+     - Scan Frequency (Laser Welder) / Custom Word (Arc)
 
    * - 52
      - D150
      - DINT
      - 
-     - Scanning frequency (laser welding machine)
+     - Scan Frequency (Laser Welder) / Custom Word (Arc)
 
    * - 53
      - D151
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 54
      - D152
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 55
      - D153
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 56
      - D154
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 57
      - D155
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 58
      - D156
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 59
      - D157
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 60
      - D158
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 61
      - D159
      - DINT
      - 
-     - Laser welding machine reserved
+     - Laser Welder Reserved / Custom Word (Arc)
 
    * - 62
      - D160
      - INT
-     -
-     - General Input DI(0-15)
+     - 
+     - Normal Input DI(0-15)
 
    * - 63
      - D161
      - INT
-     -
-     - General Input DI(16-31)
+     - 
+     - Normal Input DI(16-31)
 
    * - 64
      - D162
      - INT
-     -
-     - General Input DI(32-47)
+     - 
+     - Normal Input DI(32-47)
 
    * - 65
      - D163
      - INT
-     -
-     - General Input DI(48-63)
+     - 
+     - Normal Input DI(48-63)
 
    * - 66
      - D164
      - INT
-     -
-     - General Input DI(64-79)
+     - 
+     - Normal Input DI(64-79)
 
    * - 67
      - D165
      - INT
-     -
-     - General Input DI(80-95)
+     - 
+     - Normal Input DI(80-95)
 
    * - 68
      - D166
      - INT
-     -
+     - 
      - High-Speed Input DI(96-111)
 
    * - 69
      - D167
      - INT
-     -
+     - 
      - High-Speed Input DI(112-127)
 
    * - 70
      - D168
      - INT
-     -
-     - Analog Input AI0
+     - 
+     - Analog AI0
 
    * - 71
      - D169
      - INT
-     -
-     - Analog Input AI1
+     - 
+     - Analog AI1
 
    * - 72
      - D170
      - INT
-     -
-     - Analog Input AI2
+     - 
+     - Analog AI2
 
    * - 73
      - D171
      - INT
-     -
-     - Analog Input AI3
+     - 
+     - Analog AI3
 
    * - 74
      - D172
      - REAL
-     -
+     - 
      - Actual Current Feedback
 
    * - 75
      - D173
      - REAL
-     -
+     - 
      - Actual Current Feedback
 
    * - 76
      - D174
      - REAL
-     -
+     - 
      - Actual Voltage Feedback
 
    * - 77
      - D175
      - REAL
-     -
+     - 
      - Actual Voltage Feedback
 
    * - 78
      - D176
      - INT
-     -
-     - Fault Code 0-No Fault, 1-Data Packet Loss
+     - 
+     - Fault Code 0-No Fault, 1-UDP Data Packet Loss 2-Welder Communication Fault 3-Extended Axis Communication Fault 4-Welder Fault 5-Parameter Setting Error
 
    * - 79
      - D177
      - INT
-     -
+     - 
      - Frame Count
 
    * - 80
      - D178
      - INT
-     -
+     - 
      - CRC Check Code
+
+Annex 2: Fault Code Description
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table:: 
+   :widths: 20 20 60
+   :header-rows: 1
+   :align: center
+
+   * - Main/Sub Error Code
+     - Meaning
+     - Description
+
+   * - Main Fault 1 Sub Fault 91
+     - Welder Fault
+     - The PLC detects a fault of the welder body and reports it; the page displays welder fault; it automatically recovers after the fault is cleared.
+
+   * - Main Fault 1 Sub Fault 92
+     - Parameter Setting Error
+     - | 1. Verify the program slot number before arc start; it is reported when the slot number sent by the PLC is inconsistent with the slot number read back by the welder; the fault is eliminated after setting the program slot number to be consistent with the welder.
+       | 2. After relevant parameters are set out of range, the PLC will detect and report an error; the fault is eliminated after setting them correctly.
 
 Digital Communication Protocol (Modbus TCP)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -5329,35 +5544,309 @@ In the "Initial" -> "Peripherals" -> "Polishing" interface, polishing can curren
 Adapted Devices
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-**Communication Configuration and Loading**: Configure communication information, including IP address, port, sampling period, and communication protocol. Establish communication with the polishing device using the Load/Unload buttons.
+Adaptation of SUHNER + FAIRINO Self-Developed Polishing Heads
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Overview
+***********************************
+
+The control types of robot polishing head peripherals are divided into two categories: adapted devices and peripheral open protocols:
+
+(1) **Adapted Devices**: The robot currently has built-in open protocols for four polishing head controllers: Saiweide, Daru, SUHNER, and FAIRINO self-developed. After selecting the corresponding device type, the built-in polishing head open protocol of the controller will be automatically loaded. No upload or application is required, and the user can realize communication control between the robot and the corresponding polishing head.
+
+(2) **Peripheral Open Protocol**: Users write their own open protocols based on Lua to implement communication control for adaptation. This document describes the newly adapted SUHNER and FAIRINO self-developed polishing heads.
+
+SUHNER EFC-02 Polishing Head Adaptation
+*********************************************************************************************************
+Open the WebApp, click "Initial Settings", "Peripherals", "Polishing Head", "Adapted Devices" in sequence, select the SUHNER EFC polishing head, set the polishing head IP, and click Configure. The page will automatically load the controller's built-in "CtrlDev_SUHNERPOLISH.lua" SUHNER open protocol; no upload or application is required. The default IP of the built-in SUHNER protocol is 192.168.58.22, and the port number is 502. If the communication protocol cannot be loaded and a prompt indicating that the Modbus master is not connected appears, ensure that the configured polishing head IP is on the same network segment as the robot, and check whether the IP of the current debugging computer conflicts with the polishing head IP. After ensuring that the polishing head, robot, and debugging computer are on the same network segment and do not conflict, restart the robot to communicate normally. In addition, the SUHNER polishing head requires setting the data source to "FieldBus" on the polishing head's own host computer page.
 
 .. figure:: robot_peripherals/185.png
    :align: center
-   :width: 4in
+   :width: 6in
 
-.. centered:: Figure 8.9-2 Communication Configuration and Loading
+.. centered:: Figure 8.9-2 SUHNER Polishing Head Selection and IP, Port Configuration
 
-**Device Functions**: Operations such as device enabling, error clearing, and force sensor zeroing can be performed.
+SUHNER Polishing Head Parameter Configuration and Lua Functions
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+Based on the built-in generated SUHNER polishing head open protocol, click "Connect" or "Disconnect" to establish/disconnect ModbusTCP communication with the SUHNER polishing head. At the same time, on this debugging page, you can set the polishing head target force, workpiece weight, and maximum/minimum motion positions.
 
 .. figure:: robot_peripherals/186.png
    :align: center
-   :width: 4in
+   :width: 6in
 
-.. centered:: Figure 8.9-3 Device Functions
+.. centered:: Figure 8.9-3 SUHNER Polishing Head Communication Configuration and Parameter Configuration Page
 
-**Parameter Configuration**: Parameters such as the polishing device's rotation speed, contact force, extension distance, and control mode can be set. After successful setting, the corresponding data and status are displayed in the right "Polish" status feedback column.
+Select "Program Teaching", "Program Programming", "Peripheral Instructions", "Polishing Device" in sequence, and select "SUHNER EFC Polishing Head". You can then see the supported Lua programs, including set force, set workpiece weight, and set maximum/minimum motion positions.
 
 .. figure:: robot_peripherals/187.png
    :align: center
-   :width: 4in
+   :width: 6in
 
-.. centered:: Figure 8.9-4 Parameter Configuration
+.. centered:: Figure 8.9-4 SUHNER Polishing Head Program Teaching Lua Functions
+
+SUHNER Polishing Head Status Feedback
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+After the SUHNER polishing head is configured and the open protocol is running, click the status bar on the right side of the WebApp to view the status of the SUHNER EFC-02 polishing head, as shown in Figure 2-4. The real-time display parameters include: device model, open protocol loading status (communication status), effective value of set target force, effective value of set workpiece mass, effective value of set polishing head minimum distance, effective value of set polishing head maximum distance, enable status, real-time contact force feedback value, current polishing head position value, polishing head error code, and real-time estimated mass of the polishing head.
 
 .. figure:: robot_peripherals/188.png
    :align: center
-   :width: 4in
+   :width: 3in
 
-.. centered:: Figure 8.9-5 Parameter Configuration
+.. centered:: Figure 8.9-5 SUHNER Polishing Head Status Feedback Page
+
+FAIRINO FE-EFC-200 Polishing Head Adaptation
+**********************************************************************************
+Open the WebApp, click "Initial Settings", "Peripherals", "Polishing Head", "Adapted Devices" in sequence, select the FAIRINO FE-EFC-200 polishing head, set the polishing head IP, and click Configure. The page will automatically load the controller's built-in "CtrlDev_FAIRINOPOLISH.lua" FAIRINO open protocol; no upload or application is required. The default IP of the built-in FAIRINO protocol is 192.168.58.22, and the port number is 502. If the communication protocol cannot be loaded and a prompt indicating that the Modbus master is not connected appears, ensure that the configured polishing head IP is on the same network segment as the robot, and check whether the IP of the current debugging computer conflicts with the polishing head IP. After ensuring that the polishing head, robot, and debugging computer are on the same network segment and do not conflict, restart the robot to communicate normally. In addition, after the protocol runs, the robot will automatically periodically write the robot's Rx, Ry, Rz to registers 0x0120-0x0125 of the FAIRINO FE-EFC-200 polishing head.
+
+.. figure:: robot_peripherals/327.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.9-6 FAIRINO FE-EFC-200 Polishing Head Selection and IP, Port Configuration
+
+FAIRINO Polishing Head Parameter Configuration and Lua Functions
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Based on the built-in generated FAIRINO polishing head open protocol, click "Connect" or "Disconnect" to establish/disconnect ModbusTCP communication with the FAIRINO polishing head. At the same time, on this debugging page, you can set the polishing head target force, workpiece weight, maximum/minimum motion positions, enable/disable, error clear, speed limit, and mode switching.
+
+.. figure:: robot_peripherals/328.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.9-7 FAIRINO FE-EFC-200 Polishing Head Communication Configuration and Parameter Configuration Page
+
+Select "Program Teaching", "Program Programming", "Peripheral Instructions", "Polishing Device" in sequence, and select "FAIRINO FE-EFC-200 Polishing Head". You can then see the supported Lua programs, including set force, set workpiece weight, and set maximum/minimum motion positions.
+
+.. figure:: robot_peripherals/329.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.9-8 FAIRINO Polishing Head Program Teaching Lua Functions
+
+FAIRINO Polishing Head Status Feedback
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+After the FAIRINO polishing head is configured and the open protocol is running, click the status bar on the right side of the WebApp to view the status of the FE-EFC-200 polishing head, as shown in Figure 3-4. The real-time display parameters include: device model, open protocol loading status (communication status), effective value of set target force, effective value of set workpiece mass, effective value of set polishing head minimum distance, effective value of set polishing head maximum distance, effective value of speed limit, enable status, real-time contact force feedback value, current polishing head position value, polishing head error code, real-time estimated mass of the polishing head, and current mode.
+
+.. figure:: robot_peripherals/330.png
+   :align: center
+   :width: 3in
+
+.. centered:: Figure 8.9-9 FAIRINO Polishing Head Status Feedback Page
+
+Polishing Head Controller Open Protocol Function Description
+************************************************************************************************
+
+Obtaining Polishing Head Control Instructions from the Robot
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+When the welding machine open protocol is executed, it first reads the current polishing head control data from the robot controller internally, and then writes the data to the polishing head to control the polishing head action. The return value definition of the instruction "PolishingGetCtrlState()" for reading robot control polishing head data in the protocol is shown in Table 4-1. The control data can be decomposed according to the actual polishing head control register definition, and then written to the polishing head via ModbusTCP (or other communication methods).
+
+.. centered:: Table 8.9-1 PolishingGetCtrlState() Return Values
+
+.. list-table:: 
+   :widths: 10 10 20 40
+   :header-rows: 0
+   :align: center
+   :class: sheet-center
+
+   * - **No.**
+     - **Type**
+     - **Name**
+     - **Description**
+
+   * - 1
+     - uint16_t
+     - state[1]
+     - Enable; 0-Disable; 1-Enable
+
+   * - 2
+     - uint16_t
+     - state[2]
+     - Reset and clear error: 0-Invalid; 1-Clear error
+
+   * - 3
+     - uint16_t
+     - state[3]
+     - Target speed
+
+   * - 4
+     - uint16_t
+     - state[4]
+     - Target set force
+
+   * - 5
+     - uint16_t
+     - state[5]
+     - Control mode
+
+   * - 6
+     - uint16_t
+     - state[6]
+     - Set position
+
+   * - 7
+     - uint16_t
+     - state[7]
+     - Set contact force
+
+   * - 8
+     - uint16_t
+     - state[8]
+     - Transition time from contact force to set force
+
+   * - 9
+     - uint16_t
+     - state[9]
+     - Workpiece weight
+
+   * - 10
+     - uint16_t
+     - state[10]
+     - Polishing head maximum position
+
+   * - 11
+     - uint16_t
+     - state[11]
+     - Polishing head minimum position
+
+   * - 12
+     - uint16_t
+     - state[12]
+     - Speed limit
+
+   * - 13-20
+     - uint16_t
+     - state[13]- state[20]
+     - Reserved
+
+Updating Polishing Head Status to the Robot
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+The parameter of the interface "PolishingSetRealtimeState()" for setting the polishing head status to the robot is an array containing all polishing head states, as shown in Table 4-2. The polishing head status data can be read via ModbusTCP (or other communication methods) according to the actual polishing head status register definition and written to the robot controller.
+
+.. centered:: Table 8.9-2 PolishingSetRealtimeState() Detailed Parameters
+
+.. list-table:: 
+   :widths: 10 10 20 40
+   :header-rows: 0
+   :align: center
+   :class: sheet-center
+
+   * - **Type**
+     - **Name**
+     - **Array Index**
+     - **Description**
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 1
+     - Enable status 0-Not enabled; 1-Enabled
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 2
+     - Spindle connection status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 3
+     - EHA connection status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 4
+     - Contact status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 5
+     - Error status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 6
+     - Limit status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 7
+     - Spindle positioning completion status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 8
+     - Emergency stop status
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 9
+     - Actual speed
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 10
+     - Actual contact force
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 11
+     - Actual position
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 12
+     - Current mode
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 13
+     - Error code
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 14
+     - Internal temperature
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 15
+     - Current estimated mass
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 16
+     - Effective value of set target force
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 17
+     - Effective value of set workpiece weight
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 18
+     - Effective value of set maximum position
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 19
+     - Effective value of set minimum position
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 20
+     - Joint 11 speed (FAIRINO self-developed)
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 21
+     - Effective value of speed limit
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 22-30
+     - Reserved
 
 Peripheral Open Protocol
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7450,3 +7939,138 @@ Open WebApp, go to Initial Settings -> Peripherals -> Dexterous Hand -> End Prot
    :width: 6in
 
 .. centered:: Figure 8.19‑8 Dexterous Hand Real-time Feedback Data    
+
+End Vacuum Suction Cup Adaptation Function
+---------------------------------------------------------------------
+
+Overview
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The end Lua open protocol adapts the vacuum suction cup, enabling single-channel and multi-channel suction/release of the suction cup.
+
+Environment Configuration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **End Firmware Version**: FR_END_FV201017_MAIN_U1_T01_20260930
+- **Robot Software Version**: V4.0.2 and above
+
+Suction Cup Related Operation Instructions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suction Cup Configuration
+++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+(1) Open WebApp, go to Initial Settings -> Peripherals -> Suction Cup -> End 485 Suction Cup -> Protocol Management interface, upload the suction cup Lua file, select the uploaded file and click the "Apply" button. After the upgrade success prompt, restart the control cabinet.
+
+.. figure:: robot_peripherals/338.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑1 Protocol Management Interface
+
+(2) Open WebApp, go to Initial Settings -> Peripherals -> Suction Cup -> End 485 Suction Cup -> Communication Parameters interface, configure the communication parameters. Communication parameters include baud rate, data bits, stop bits, etc. After completion, click the "Configure" button.
+
+.. figure:: robot_peripherals/339.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑2 Communication Parameters Interface
+
+The detailed end communication parameters are as follows:
+
+- Baud rate: supports 1-9600, 2-14400, 3-19200, 4-38400, 5-56000, 6-67600, 7-115200, 8-128000; the end Rs485 driver chip is low-speed 485, and the baud rate cannot be >200k;
+- Data bits: data bits support (8,9), currently commonly used is 8;
+- Stop bits: 1-1, 2-0.5, 3-2, 4-1.5, currently commonly used is 1;
+- Parity bit: 0-None, 1-Odd, 2-Even, currently commonly used is 0;
+- Timeout time: 1~1000ms, this value needs to be set with a reasonable time parameter in combination with the peripheral;
+- Timeout count: 1~10, mainly for timeout retransmission, reducing occasional abnormalities and improving user experience;
+- Periodic command time interval: 1~1000ms, mainly used for the time interval of each downlink of periodic commands;
+
+(3) Open WebApp, go to Initial Settings -> Peripherals -> Suction Cup -> End 485 Suction Cup -> End Protocol Enable interface, enable the end protocol, start the suction cup device, and configure the function codes corresponding to the suction cup. The function code configuration is automatically saved, and no reconfiguration is required after the control cabinet restarts.
+
+.. figure:: robot_peripherals/340.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑3 End Protocol Enable Interface
+
+(4) The currently defined function codes of the end lua open protocol are shown in the following figures.
+
+.. figure:: robot_peripherals/341.png
+   :align: center
+   :width: 6in
+
+.. figure:: robot_peripherals/342.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑4 Function Codes of the Lua Open Protocol
+
+The suction cup action control commands are 0x10~0x17, described as follows:
+
+- ①0x10 Suction cup initialization function code: the specific implementation is determined according to the actual hardware situation of the suction cup.
+- ②0x11, 0x14 Suction cup channel suction control function codes, corresponding to the suction/release enable control of channel 1 and channel 2 respectively; 0 = release, 1 = suction.
+- ③0x12, 0x15 Channel minimum vacuum setting function codes: set the judgment lower limit percentage of channel 1 and channel 2 respectively, as the vacuum in-place judgment threshold.
+- ④0x13, 0x16 Channel maximum vacuum setting function codes: set the vacuum upper limit percentage of channel 1 and channel 2 respectively, used for vacuum stabilization control.
+
+The suction cup status query commands are 0x90~0x96, described as follows:
+
+- ⑤0x90 Read suction cup initialization status function code: used to query the initialization completion status of the entire suction cup; the specific implementation is determined according to the actual situation of the suction cup.
+- ⑥0x91, 0x92 Read suction cup channel suction status function codes: query the current suction working status of channel 1 and channel 2 respectively (not suctioned, object suctioned, object detached). The suction cup must support reading this running status for grasping logic judgment.
+- ⑦0x94, 0x95 Read real-time vacuum parameter function codes, corresponding to the current actual vacuum percentage of channel 1 and channel 2 respectively.
+- ⑧0x93 Read suction cup alarm information function code: used to obtain the underlying fault code of the suction cup, including valve fault, gas path leakage, timeout abnormality, etc.
+
+.. note:: Note: The suction cup must support reading the function codes related to channel suction status, so as to facilitate judging whether the grasp is successful.
+
+Suction Cup Motion Control
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+(1) Open WebApp, go to Teach Program -> Program Programming interface, and open the End 485 Suction Cup instruction.
+
+.. figure:: robot_peripherals/343.png
+   :align: center
+   :width: 3in
+
+.. centered:: Figure 8.20‑4 Lua Program Programming Interface
+
+(2) Click Reset Activation, select the corresponding suction cup ID, and add the corresponding reset activation instruction.
+
+.. figure:: robot_peripherals/344.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑5 Reset Activation Instruction
+
+(3) Click the End Suction Cup Control instruction, check the suction cup channels to be controlled, fill in the maximum vacuum, minimum vacuum, and maximum timeout time, and add the corresponding control instruction.
+
+.. figure:: robot_peripherals/345.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑6 End Suction Cup Control Instruction
+
+(4) Click the Get End Suction Cup Status instruction, select the corresponding suction cup channel, and add the corresponding get instruction.
+
+.. figure:: robot_peripherals/346.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑7 Get End Suction Cup Status Instruction
+
+(5) Click the Wait for End Suction Cup Status instruction, select the corresponding suction cup channel, corresponding suction status, timeout time, and timeout strategy, and add the corresponding instruction. The suction status has three states: no object suctioned, object suctioned, and object detached.
+
+.. figure:: robot_peripherals/347.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figure 8.20‑8 Wait for End Suction Cup Status Instruction
+
+Suction Cup Data Monitoring
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+After the control instruction is sent, on the right side of the End 485 Suction Cup interface, you can obtain the activation status, suction status, current actual vacuum, and fault code of a single channel.
+
+.. figure:: robot_peripherals/348.png
+   :align: center
+   :width: 3in
+
+.. centered:: Figure 8.20‑9 Suction Cup Monitoring Data

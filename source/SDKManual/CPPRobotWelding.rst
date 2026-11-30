@@ -157,42 +157,83 @@ Set Welding Voltage
     errno_t WeldingSetVoltage(int ioType, double voltage, int AOIndex, int blend);
 
 Set Weaving Parameters
-+++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
 
     /**
-     * @brief Set weaving parameters
-     * @param [in] weaveNum Weaving parameter configuration ID
-     * @param [in] weaveType Weaving type: 
-     *        0-Horizontal triangular wave weaving;
-     *        1-Vertical L-shaped triangular wave weaving;
-     *        2-Clockwise circular weaving;
-     *        3-Counter-clockwise circular weaving;
-     *        4-Horizontal sine wave weaving;
-     *        5-Vertical L-shaped sine wave weaving;
-     *        6-Vertical triangular wave weaving;
-     *        7-Vertical sine wave weaving
-     * @param [in] weaveFrequency Weaving frequency (Hz)
-     * @param [in] weaveIncStayTime Wait mode: 
-     *        0-Period excludes wait time;
-     *        1-Period includes wait time
-     * @param [in] weaveRange Weaving amplitude (mm)
-     * @param [in] weaveLeftRange Left chord length for vertical triangular weaving (mm)
-     * @param [in] weaveRightRange Right chord length for vertical triangular weaving (mm)
-     * @param [in] additionalStayTime Vertical triangular weaving apex dwell time (mm)
-     * @param [in] weaveLeftStayTime Left dwell time (ms)
-     * @param [in] weaveRightStayTime Right dwell time (ms)
-     * @param [in] weaveCircleRadio Circular weaving-callback ratio (0-100%)
-     * @param [in] weaveStationary Position wait during weaving:
-     *        0-Position continues moving during wait time;
-     *        1-Position remains static during wait time
-     * @param [in] weaveYawAngle Weaving direction azimuth angle (rotation around Z-axis), in °
-     * @param [in] weaveRotAngle Weaving direction tilt angle (deflection around X-axis), in °
-     * @return Error code
-     */
-    errno_t WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle = 0);
+    * @brief Set weaving parameters
+    * @param [in] weaveNum Weaving parameter configuration number [0-7]
+    * @param [in] weaveType Weaving type: 0-triangular wave weaving (LIN/ARC/Circle); 1-vertical L-shaped triangular wave weaving (LIN/ARC/Circle); 2-circular weaving-clockwise (LIN); 3-circular weaving-counterclockwise (LIN); 4-sine wave weaving (LIN/ARC/Circle); 5-vertical L-shaped sine wave weaving (LIN/ARC/Circle); 6-vertical welding triangular weaving [0-9]
+    * @param [in] weaveFrequency Weaving frequency (Hz) [>0]
+    * @param [in] weaveIncStayTime Weaving wait time: 0-cycle does not include wait time; 1-cycle includes wait time [0-1]
+    * @param [in] weaveRange Weaving amplitude (mm) [>0]
+    * @param [in] weaveLeftRange Left side length of vertical triangular weaving (mm) [>=0]
+    * @param [in] weaveRightRange Right side length of vertical triangular weaving (mm) [>=]
+    * @param [in] additionalStayTime Zero-point stay time of vertical triangular weaving (mm) [>=0]
+    * @param [in] weaveLeftStayTime Left stay time of weaving (ms) [>=0]
+    * @param [in] weaveRightStayTime Right stay time of weaving (ms) [>=0]
+    * @param [in] weaveCircleRadio Circular weaving-feedback ratio (0-100%)
+    * @param [in] weaveStationary Weaving position wait: 0-position continues to move during wait time; 1-position is stationary during wait time [0-1]
+    * @param [in] weaveYawAngle Azimuth angle of weaving direction (rotation around weaving Z axis), unit ° [-180-180]
+    * @param [in] weaveRotAngle Roll angle of weaving direction (deflection around weaving X axis), unit ° [-180-180]
+    * @param [in] weavePendulumLength Pendulum length of pendulum weaving, unit mm 
+    * @param [in] weavePendulumAngle Pendulum angle of pendulum weaving, unit °
+    * @return Error code
+    */
+    errno_t WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime,  int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle,  double weaveRotAngle = 0, double weavePendulumLength = 0, double weavePendulumAngle = 0);
+
+Pendulum Weaving Parameter Setting Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c++
+    :linenos:
+
+    int TestWeaveWithSwing()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        JointPos j1(-72.561, -38.933, 92.047, -143.101, -90.000, 17.439);
+        JointPos j2(-100.211, -44.358, 105.565, -151.192, -90.007, -10.211);
+        DescPose desc_pos1(-300.008, 599.999, -199.999, -0.013, -0.004, 0.000);
+        DescPose desc_pos2(-0.004, 599.977, -200.038, -0.017, -0.004, 0.000);
+        DescPose offset_pos(0, 0, 0, 0, 0, 0);
+        ExaxisPos epos(0, 0, 0, 0);
+        int tool = 1;
+        int user = 0;
+        float vel = 100.0;
+        float acc = 100.0;
+        float ovl = 100.0;
+        float oacc = 100.0;
+        float blendT = -1.0;
+        float blendR = -1.0;
+        uint8_t flag = 0;
+        uint8_t search = 0;
+        int blendMode = 0;
+        int velAccMode = 0;
+        robot.SetSpeed(5);
+        rtn = robot.WeaveSetPara(0, 10, 1.000000, 0, 2.000000, 0.000000, 0.000000, 0, 50, 80, 0, 1, 0.000000, 0.000000, 20, 15);
+        cout << "rtn is: " << rtn << endl;
+        rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+        printf("movej errcode:%d\n", rtn);
+        robot.WeaveStart(0);
+        rtn = robot.MoveL(&j2, &desc_pos2, tool, user, vel, acc, ovl, blendR, blendMode, &epos, search, flag, &offset_pos, oacc, velAccMode);
+        printf("movel errcode:%d\n", rtn);
+        robot.WeaveEnd(0);
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
+        return 0;
+    }
 
 Welding Parameter Setup Code Example
 ++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2213,3 +2254,439 @@ Real-Time Weave Speed and Offset Code Example
     std::cout << " Weave Speed and Offset Test Complete" << std::endl;
     std::cout << "============================================================" << std::endl;
     }
+
+Set Motion Real-Time Offset
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set motion real-time offset
+    * @param [in] mode Weaving coordinate system; 0-workpiece coordinate system; 1-base coordinate system; 2-tool coordinate system; 3-weaving coordinate system
+    * @param [in] offset Real-time offset [mm, °]
+    * @return Error code
+    */
+    errno_t SetCartOffsetRT(int mode, DescPose offset);
+
+Set Motion Real-Time Offset Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    void cartOffsetPos(FRRobot* pRobot)
+    {
+        double inputVal = 0.0;
+        while (true)
+        {
+            std::cout << "Please input offset y value: ";
+            if (std::cin >> inputVal)
+            {
+                DescPose offsetPos = {};
+                offsetPos.tran.y = inputVal;
+                pRobot->SetCartOffsetRT(1, offsetPos);
+            }
+            else
+            {
+                // Input error, clear cin state
+                std::cin.clear();
+                std::cin.ignore();
+                std::cout << "Invalid number!" << std::endl;
+            }
+        }
+    }
+    int TestSetCartOffsetRT()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        std::thread th(cartOffsetPos, &robot);
+        JointPos j1(-72.561, -38.933, 92.047, -143.101, -90.000, 17.439);
+        JointPos j2(-100.211, -44.358, 105.565, -151.192, -90.007, -10.211);
+        DescPose d1(-300.008, 599.999, -199.999, -0.013, -0.004, 0.000);
+        DescPose d2(-0.004, 599.977, -200.038, -0.017, -0.004, 0.000);
+        ExaxisPos ex(0.0, 0.0, 0.0, 0.0);
+        DescPose zeroOff(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        while (true)
+        {
+            rtn = robot.MoveL(&j1, &d1, 1, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+            rtn = robot.MoveL(&j2, &d2, 1, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        }
+        robot.CloseRPC();
+        robot.Sleep(1000);
+        return 0;
+    }
+
+Set Welding Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set welding type
+    * @param [in] type 0-arc welding; 1-laser welding
+    * @return Error code
+    */
+    errno_t SetWeldType(int type);
+
+Set Welder Manufacturer
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set welder manufacturer
+    * @param [in] value 101-Megmeet; 102-OTC; 103-Panasonic; 104-Miller; 1001-everlast laser welding
+    * @return Error code
+    */
+    errno_t SetWeldCompany(int value);
+
+Set Wire Feed Speed
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set wire feed speed
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Wire feed speed value
+    * @return Error code
+    */
+    errno_t SetWeldWFS(int io_type, double status);
+
+Set Welding Arc Length
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+    
+    /**
+    * @brief Set welding arc length
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Arc length
+    * @return Error code
+    */
+    errno_t SetWeldArcLen(int io_type, int status);
+
+Set Arc Control Value
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set arc control value
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Arc control value
+    * @return Error code
+    */
+    errno_t SetWeldArcCtrl(int io_type, int status);
+
+Set Program Slot Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set program slot number
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Program slot number value
+    * @return Error code
+    */
+    errno_t SetWeldSlot(int io_type, int status);
+
+Set "Welding Prohibition" DO
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the "welding prohibition" DO
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status 0-turn off "welding prohibition"; 1-turn on "welding prohibition"
+    * @return Error code
+    */
+    errno_t SetWeldDisable(int io_type, int status);
+
+Set Wire Feed Speed UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the wire feed speed UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 44
+    * @return Error code
+    */
+    errno_t SetweldWFSUdpNum(int udpNum);
+
+Set Arc Length UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the arc length UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 45
+    * @return Error code
+    */
+    errno_t SetWeldArcLenUdpNum(int udpNum);
+
+Set Arc Control UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the arc control UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 46
+    * @return Error code
+    */
+    errno_t SetWeldArcCtrlUdpNum(int udpNum);
+
+Set Program Slot Number UDP Custom Control Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the program slot number UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 47
+    * @return Error code
+    */
+    errno_t SetWeldSlotUdpNum(int udpNum);
+
+Set "Welding Prohibition" UDP Extended DO Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the "welding prohibition" UDP extended DO sequence number
+    * @param [in] DONum UDP extended DO sequence number, default 18
+    * @return Error code
+    */
+    errno_t SetWeldDisableExtDoNum(int DONum);
+
+Set "Synergic Status" UDP Extended DI Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the "synergic status" UDP extended DI sequence number
+    * @param [in] DINum UDP extended DI sequence number, default -1 not enabled
+    * @return Error code
+    */
+    errno_t SetWeldSynStateExtDINum(int DINum);
+
+Welder Setting Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    int TestWeldSetParam()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 300000, 500);
+        robot.AddRobotRealtimeState(RobotState::WeldVoltage);
+        robot.AddRobotRealtimeState(RobotState::WeldCurrent);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        JointPos j1(-115.844, -49.503, 92.747, -133.077, -89.998, -25.868);
+        JointPos j2(-149.585, -45.684, 82.489, -126.665, -90.092, -59.608);
+        DescPose d1(198.357, 643.556, 103.910, 179.851, 0.075, 0.023);
+        DescPose d2(565.183, 449.906, 118.825, 179.849, 0.074, 0.023);
+        ExaxisPos ex(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        // 1) Select arc welding and Miller welder; afterwards io_type=1 sends via the UDP link
+        rtn = robot.SetWeldType(0);                 // 0-arc welding; 1-laser welding
+        printf("SetWeldType(arc welding): %d\n", rtn);
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        printf("SetWeldCompany(Miller): %d\n", rtn);
+        rtn = robot.ExtDevLoadUDPDriver();          // Establish robot UDP peripheral communication
+        printf("ExtDevLoadUDPDriver: %d\n", rtn);
+        robot.Sleep(2000);
+        rtn = robot.MoveL(&j1, &d1, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        // 2) Default control words 44~47 → D242~D245
+        rtn = robot.SetweldWFSUdpNum(44);
+        printf("SetweldWFSUdpNum(44): %d\n", rtn);
+        rtn = robot.SetWeldArcLenUdpNum(45);
+        printf("SetWeldArcLenUdpNum(45): %d\n", rtn);
+        rtn = robot.SetWeldArcCtrlUdpNum(46);
+        printf("SetWeldArcCtrlUdpNum(46): %d\n", rtn);
+        rtn = robot.SetWeldSlotUdpNum(47);
+        printf("SetWeldSlotUdpNum(47): %d\n", rtn);
+        robot.Sleep(3000);
+        rtn = robot.SetWeldWFS(1, 300.0);           // Wire feed speed 300 (double)
+        printf("SetWeldWFS(300): %d\n", rtn);
+        rtn = robot.SetWeldArcLen(1, 0);            // Arc length 0 (500 is the median)
+        printf("SetWeldArcLen(0): %d\n", rtn);
+        rtn = robot.SetWeldArcCtrl(1, 25);          // Arc control 25 (default value)
+        printf("SetWeldArcCtrl(25): %d\n", rtn);
+        rtn = robot.SetWeldSlot(1, 1);              // Program slot number 1
+        printf("SetWeldSlot(1): %d\n", rtn);
+        printf(">>> Please confirm that PLC D242~D245 have been updated to 300/0/25/1\n");
+        robot.Sleep(3000);
+        rtn = robot.MoveL(&j2, &d2, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        // 3) Change custom control words to 48~51 → D246~D249
+        rtn = robot.SetweldWFSUdpNum(48);
+        printf("SetweldWFSUdpNum(48): %d\n", rtn);
+        rtn = robot.SetWeldArcLenUdpNum(49);
+        printf("SetWeldArcLenUdpNum(49): %d\n", rtn);
+        rtn = robot.SetWeldArcCtrlUdpNum(50);
+        printf("SetWeldArcCtrlUdpNum(50): %d\n", rtn);
+        rtn = robot.SetWeldSlotUdpNum(51);
+        printf("SetWeldSlotUdpNum(51): %d\n", rtn);
+        robot.Sleep(3000);
+        // 4) Write the same group of control words (48~51) for 10 consecutive cycles: each of the 4 values +1 per cycle, 2-second interval, convenient for the PLC to observe D246~D249
+        for (int i = 1; i <= 10; i++)
+        {
+            double wfs = 350.0 + i;
+            int arcLen = 10 + i;
+            int arcCtrl = 30 + i;
+            int slot = 1 + (i - 1) % 8;             // Slot number range 1~8, wraps around when exceeded
+            rtn = robot.SetWeldWFS(1, wfs);
+            rtn = robot.SetWeldArcLen(1, arcLen);
+            rtn = robot.SetWeldArcCtrl(1, arcCtrl);
+            rtn = robot.SetWeldSlot(1, slot);
+            printf(">>> [%d/10] D246~D249 should be updated to %.2f/%d/%d/%d\n", i, wfs, arcLen, arcCtrl, slot);
+            robot.Sleep(500);
+        }
+        rtn = robot.MoveL(&j1, &d1, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        // 5) Welding prohibition: extended DO sequence number defaults to 18, corresponding to bit 2 of D257
+        rtn = robot.SetWeldDisableExtDoNum(18);
+        printf("SetWeldDisableExtDoNum(18): %d\n", rtn);
+        rtn = robot.SetWeldDisable(1, 1);
+        printf("SetWeldDisable(1): %d\n", rtn);
+        printf(">>> Please confirm that PLC D257.2 is set to 1 and will automatically return to 0 after 5 seconds\n");
+        robot.Sleep(1500);
+        rtn = robot.SetWeldDisable(1, 0);
+        printf("SetWeldDisable(0): %d\n", rtn);
+        rtn = robot.MoveL(&j2, &d2, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
+    }
+
+Get "Synergic Status"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Get the "synergic status"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] synState 0-non-synergic; 1-synergic
+    * @return Error code
+    */
+    errno_t GetWeldSynState(int io_type, int& synState);
+
+Set "Wire Feed Speed" UDP Custom Status Word Sequence Number
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the "wire feed speed" UDP custom status word sequence number
+    * @param [in] udpNum UDP custom status word sequence number, default 47
+    * @return Error code
+    */
+    errno_t SetWeldWfsFeedbackUdpNum(int udpNum);
+
+Get Current "Wire Feed Speed" Value
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Get the current "wire feed speed" value
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] weldWfsFdbk Current wire feed speed
+    * @return Error code
+    */
+    errno_t GetWeldWfsFeedback(int io_type, double& weldWfsFdbk);
+
+Welder Feedback Printing Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    int TestWeldFeedback()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 300000, 500);
+        robot.AddRobotRealtimeState(RobotState::WeldVoltage);
+        robot.AddRobotRealtimeState(RobotState::WeldCurrent);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        rtn = robot.SetWeldType(0);                 // 0-arc welding; 1-laser welding
+        printf("SetWeldType(arc welding): %d\n", rtn);
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        printf("SetWeldCompany(Miller): %d\n", rtn);
+        rtn = robot.ExtDevLoadUDPDriver();          // Establish robot UDP peripheral communication
+        printf("ExtDevLoadUDPDriver: %d\n", rtn);
+        rtn = robot.SetWeldSynStateExtDINum(0);     // Set the DI for synergic status
+        printf("SetWeldSynStateExtDINum: %d\n", rtn);
+        rtn = robot.SetWeldWfsFeedbackUdpNum(47);   // Set the UDP status word sequence number for wire feed speed feedback
+        printf("SetWeldWfsFeedbackUdpNum(47): %d\n", rtn);
+        robot.Sleep(3000);
+        int count = 1800;
+        for (int i = 0; i < count; i++)
+        {
+            int stateRtn = robot.GetRobotRealTimeState(&pkg);
+            double wfs = 0.0;
+            int wfsRtn = robot.GetWeldWfsFeedback(1, wfs);      // io_type=1 UDP
+            int synState = -1;
+            int synRtn = robot.GetWeldSynState(1, synState);    // io_type=1 UDP
+            int mainCode = 0;
+            int subCode = 0;
+            int errRtn = robot.GetRobotErrorCode(&mainCode, &subCode);
+            printf("[%d] Voltage=%.2fV Current=%.2fA WireFeedSpeed=%.2f(rtn=%d) Synergic=%d(rtn=%d) MainFault=%d SubFault=%d(rtn=%d) StateRtn=%d\n",
+                i, pkg.weldVoltage, pkg.weldCurrent, wfs, wfsRtn, synState, synRtn, mainCode, subCode, errRtn, stateRtn);
+            robot.Sleep(500);
+        }
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
+    }    

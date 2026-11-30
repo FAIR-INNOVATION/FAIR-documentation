@@ -911,59 +911,62 @@ Get end LUA execution enable status
     "Return Value", "- errorcode Success-0 Failure- errcode 
     - ``enable``: 0-don't enable; 1-enable"
 
-Set the enabled device types for the end-effector LUA
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: python SDK-v2.0.5
+Set End LUA End Device Enable Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
-    "Prototype", "``SetAxleLuaEnableDeviceType(self, forceSensorEnable, gripperEnable, IOEnable, dexhandEnable)``"
-    "Description", "Set the enabled device types for the end-effector LUA"
+    "Prototype", "``SetAxleLuaEnableDeviceType(self, forceSensorEnable, gripperEnable, IOEnable, dexhandEnable, suckerEnable=-1)``"
+    "Description", "Set the end LUA end device enable type"
     "Required Parameters", "
-    - ``forceSensorEnable``: Force sensor enable status, 0-disabled; 1-enabled
-    - ``gripperEnable``: Gripper enable status, 0-disabled; 1-enabled
-    - ``IOEnable``: IO device enable status, 0-disabled; 1-enabled
-    - ``dexhandEnable``: Dexterous hand enable status, 0-disabled; 1-enabled"
+    - ``forceSensorEnable``: Force sensor enable status, 0-not enabled; 1-enabled
+    - ``gripperEnable``: Gripper enable status, 0-not enabled; 1-enabled
+    - ``IOEnable``: IO device enable status, 0-not enabled; 1-enabled
+    - ``dexhandEnable``: Dexterous hand enable status, 0-not enabled; 1-enabled
+    - ``suckerEnable``: End suction cup device enable status, 0-not enabled; 1-enabled; default -1: when not passed or passed as -1, it is sent with the original four parameters, compatible with unupgraded controllers
+    "
     "Default Parameters", "None"
-    "Return Value", "Error code, 0-success; non-zero-error"
+    "Return Value", "Error code Success-0  Failure-errcode "
 
-Get the enabled device types for the end-effector LUA
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: python SDK-v2.0.5
+Get End LUA End Device Enable Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
     "Prototype", "``GetAxleLuaEnableDeviceType()``"
-    "Description", "Get the enabled device types for the end-effector LUA"
+    "Description", "Get the end LUA end device enable type"
     "Required Parameters", "None"
     "Default Parameters", "None"
-    "Return Value", "- Error code, 0-success; non-zero-error
-    - ``forceSensorEnable``: Force sensor enable status, 0-disabled; 1-enabled
-    - ``gripperEnable``: Gripper enable status, 0-disabled; 1-enabled
-    - ``IOEnable``: IO device enable status, 0-disabled; 1-enabled
-    - ``dexhandEnable``: Dexterous hand enable status, 0-disabled; 1-enabled"
+    "Return Value", "- Error code Success-0  Failure-errcode 
+    - ``forceSensorEnable``: Force sensor enable status, 0-not enabled; 1-enabled
+    - ``gripperEnable``: Gripper enable status, 0-not enabled; 1-enabled
+    - ``IOEnable``: IO device enable status, 0-not enabled; 1-enabled
+    - ``dexhandEnable``: Dexterous hand enable status, 0-not enabled; 1-enabled
+    - ``suckerEnable``: End suction cup device enable status, 0-not enabled; 1-enabled;
+    "
 
-Get the currently configured end-effector devices
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: python SDK-v2.0.5
+Get Currently Configured End Devices
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
     "Prototype", "``GetAxleLuaEnableDevice()``"
-    "Description", "Get the currently configured end-effector devices"
+    "Description", "Get the currently configured end devices"
     "Required Parameters", "None"
     "Default Parameters", "None"
-    "Return Value", "- Error code, 0-success; non-zero-error
-    - ``forceSensorEnable[8]``: Force sensor enable status, 0-disabled; 1-enabled
-    - ``gripperEnable[8]``: Gripper enable status, 0-disabled; 1-enabled
-    - ``IOEnable[8]``: IO device enable status, 0-disabled; 1-enabled
-    - ``dexhandEnable``: Dexterous hand enable status, 0-disabled; 1-enabled"
+    "Return Value", "- Error code Success-0  Failure-errcode 
+    - ``forceSensorEnable[8]``: Force sensor enable status, 0-not enabled; 1-enabled
+    - ``gripperEnable[8]``: Gripper enable status, 0-not enabled; 1-enabled
+    - ``IOEnable[8]``: IO device enable status, 0-not enabled; 1-enabled
+    - ``dexhandEnable``: Dexterous hand enable status, 0-not enabled; 1-enabled
+    - ``suckerEnable``: End suction cup enabled device number, 0-not enabled; 1-enabled (items 40~47 of the comma string)
+    "
 
 Set the enabled gripper action control functions
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2346,3 +2349,236 @@ Laser Recording Replay + Normal Weave Code Example
     # Stop normal weave
     rtn = robot.WeaveEnd(0)
     print(f"WeaveEnd: {rtn}")        
+
+Set Enable End Suction Cup Action Control Function Codes
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetAxleSuckerFunc(self, id, func)``"
+    "Description", "Set enable end suction cup action control function codes"
+    "Required Parameters", "
+    - ``id``: Station number
+    - ``func``: Function code array, length 16, indices 0~15 correspond to Bit0~Bit15, 0-suction cup initialization; 1-set channel 1 maximum vacuum; 2-set channel 1 minimum vacuum;
+    3-set channel 2 maximum vacuum; 4-set channel 2 minimum vacuum; 5-read channel 1 status; 6-read channel 2 status;
+    7-read initialization status; 8-read fault code; 9-read channel 1 actual vacuum; 10-read channel 2 actual vacuum;
+    11-channel 1 control enable; 12-channel 2 control enable;
+    Each item: 0-not enabled; 1-enabled"
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Get End Suction Cup Action Control Function Codes
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``GetAxleSuckerFunc(self, id)``"
+    "Description", "Get end suction cup action control function codes"
+    "Required Parameters", "None"
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode
+    - ``id``: Station number
+    - ``func``: Function code array, length 16, indices 0~15 correspond to Bit0~Bit15, meaning same as SetAxleSuckerFunc
+    "  
+  
+Set End Suction Cup Control Parameters
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetAxleSuckerCtrl(self, id, channel, minPress, maxPress, time)``"
+    "Description", "Set end suction cup control parameters"
+    "Required Parameters", "
+    - ``id``: Station number
+    - ``channel``: Channel enable, length 4: channel[0]=1-enabled, 0-not enabled (indices 0-3 correspond to channel 1-channel 4)
+    - ``minPress``: Minimum vacuum, length 4
+    - ``maxPress``: Maximum vacuum (suction cup error code), length 4
+    - ``time``: Timeout time (ms)
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Activate/Reset Suction Cup
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``SetAxleSuckerAct(self, id, act)``"
+    "Description", "Activate/reset suction cup"
+    "Required Parameters", "
+    - ``id``: Station number
+    - ``act``: 1-activate; 0-reset
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode"  
+
+Get End Suction Cup Status
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``GetAxleSuckerState(self, channel)``"
+    "Description", "Get end suction cup status"
+    "Required Parameters", "
+    - ``channel``: Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode
+    - ``enable``: Activation status
+    - ``done``: Suction completion status
+    - ``vacuumValue``: Vacuum value
+    - ``error``: Suction cup error code
+    "  
+
+Wait for End Suction Cup Suction Completion Signal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Prototype", "``WaitAxleSuckerState(self, channel, timeout, state, strategy)``"
+    "Description", "Wait for end suction cup suction completion signal"
+    "Required Parameters", "
+    - ``channel``: Suction cup channel; 0-3 (corresponding to channel 1-channel 4)
+    - ``timeout``: Timeout time (ms), -1 means wait forever
+    - ``state``: State: 0-no object suctioned; 1-object suctioned; 2-object detached
+    - ``strategy``: Timeout strategy: 0-error stop; 1-continue running
+    "
+    "Default Parameters", "None"
+    "Return Value", "Error code Success-0  Failure-errcode" 
+
+End Suction Cup Interface Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: python
+    :linenos:  
+
+    from fairino import Robot
+    import time
+
+
+    def main():
+        # Establish connection with the robot controller
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Wait for connection and data reception
+
+        print("========== End Sucker Interface Test ==========")
+
+        # Define motion points
+        j1 = [168.610, -49.414, 19.171, -59.520, -90.466, -9.516]
+        j2 = [168.610, -53.606, 31.351, -67.508, -90.466, -9.516]
+        d1 = [725.139, -42.866, 573.293, 179.690, -0.420, -91.872]
+        d2 = [725.147, -42.866, 543.279, 179.689, -0.421, -91.872]
+        ex = [0.0, 0.0, 0.0, 0.0]
+        zeroOff = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+        id = 1  # Slave station number
+
+        # ========== Enable end device: enable sucker and read back ==========
+        rtn, forceEn, gripEn, ioEn, dexEn, suckEn = robot.GetAxleLuaEnableDeviceType()
+        print(f"GetAxleLuaEnableDeviceType rtn={rtn}, force={forceEn}, gripper={gripEn}, io={ioEn}, dexhand={dexEn}, sucker={suckEn}")
+
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, 1)
+        print(f"SetAxleLuaEnableDeviceType(sucker=1): {rtn}")
+
+        rtn, forceEn, gripEn, ioEn, dexEn, suckEn = robot.GetAxleLuaEnableDeviceType()
+        print(f"GetAxleLuaEnableDeviceType(after set) rtn={rtn}, sucker={suckEn}")
+
+        # ========== Get enable device arrays ==========
+        rtn, forceArr, gripperArr, ioArr, dexArr, suckArr = robot.GetAxleLuaEnableDevice()
+        print(f"GetAxleLuaEnableDevice rtn={rtn}, sucker={suckArr}")
+
+        # ========== Set sucker function codes ==========
+        # func[0]~func[12] correspond to Bit0~Bit12, all enabled
+        # func[11]=Bit11-channel1 control enable, func[12]=Bit12-channel2 control enable
+        suckerFunc = [0] * 16
+        for i in range(13):
+            suckerFunc[i] = 1
+
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc)
+        print(f"SetAxleSuckerFunc: {rtn}")
+
+        # Read back 16 function codes
+        rtn, funcValue = robot.GetAxleSuckerFunc(id)
+        print(f"GetAxleSuckerFunc rtn={rtn}, value={funcValue}")
+
+        # ========== Reset and activate sucker ==========
+        rtn = robot.SetAxleSuckerAct(id, 0)  # 0-reset
+        print(f"SetAxleSuckerAct(0): {rtn}")
+
+        rtn = robot.SetAxleSuckerAct(id, 1)  # 1-activate
+        print(f"SetAxleSuckerAct(1): {rtn}")
+
+        time.sleep(2)
+
+        # ========== Move to suction position ==========
+        rtn = robot.MoveL(desc_pos=d2, tool=0, user=0, joint_pos=j2,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # ========== Set sucker control parameters ==========
+        channel = [1, 1, 0, 0]     # 1-enable, 0-disable
+        minPress = [60, 60, 0, 0]  # Minimum vacuum pressure
+        maxPress = [70, 70, 0, 0]  # Maximum vacuum pressure
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000)
+        print(f"SetAxleSuckerCtrl: {rtn}")
+
+        # Wait channel 1 (channel=0) to pick object
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0)
+        print(f"WaitAxleSuckerState ch0 pick: {rtn}")
+
+        # Wait channel 2 (channel=1) to pick object
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0)
+        print(f"WaitAxleSuckerState ch1 pick: {rtn}")
+
+        # ========== Query sucker state for 10 cycles ==========
+        count = 10
+        for i in range(count):
+            # channel 0~3 correspond to channels 1~4, print first two channels
+            for ch in range(2):
+                rtn, enable, done, vacuumValue, error = robot.GetAxleSuckerState(ch)
+                print(f"[{i + 1}/{count}] Channel{ch + 1}(channel={ch}) rtn={rtn}, "
+                    f"enable={enable}, done={done}, vacuumValue={vacuumValue}, error={error}")
+            time.sleep(0.5)
+            print(f"00000: {rtn}")
+
+        print(f"11111111: {rtn}")
+
+        # ========== Move to lift position ==========
+        rtn = robot.MoveL(desc_pos=d1, tool=0, user=0, joint_pos=j1,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # ========== Close all channels after waiting ==========
+        channel = [0, 0, 0, 0]
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000)
+        print(f"SetAxleSuckerCtrl(close channels): {rtn}")
+
+        # Wait channel 1 (channel=0) to release object
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0)
+        print(f"WaitAxleSuckerState ch0 release: {rtn}")
+
+        # Wait channel 2 (channel=1) to release object
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0)
+        print(f"WaitAxleSuckerState ch1 release: {rtn}")
+
+        # Close connection
+        robot.CloseRPC()
+
+
+    if __name__ == "__main__":
+        main()

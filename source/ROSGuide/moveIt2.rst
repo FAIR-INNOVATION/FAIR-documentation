@@ -343,7 +343,7 @@ Core Features
 - Unified Joint Naming: All models have 6 rotational joints, named j1 ~ j6, in the order of base → shoulder → elbow → wrist1 → wrist2 → wrist3.
 - Unified Control Interface: trajectory_msgs/msg/JointTrajectory commands (position control) are sent via the /joint_trajectory_controller/joint_trajectory topic.
 - Joint State Feedback: Joint angles are fed back in real-time via the joint_states topic under each model's namespace.
-- Demo Scripts: Each function package includes a *_demo.py script that automatically waits for the controller to be ready and then demonstrates the motion of each joint.
+- Demo Scripts: Each function package includes a `*_demo.py` script that automatically waits for the controller to be ready and then demonstrates the motion of each joint.
 
 .. image:: img/039.png
     :width: 6in

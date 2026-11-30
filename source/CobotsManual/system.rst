@@ -174,6 +174,17 @@ The slave log generation and controller log export functions are to download som
 
 .. centered:: Figure 15.1‑12 System Settings
 
+Restore Factory Settings
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Open the web page and go to "System Settings" -> "General Settings". Click the "Restore Factory" button to restore the system to factory settings. The user array will be cleared. If necessary, please back up your data first. To restore factory settings, you must first enter the security password; the restore can only be performed after verification is passed.
+
+.. image:: system/046.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figure 15.1‑13 Restore Factory Settings   
+
 Account settings account settings
 --------------------------------------
 
@@ -303,6 +314,16 @@ Click About on the secondary menu bar to enter the About interface. This page sh
    :align: center
 
 .. centered:: Figure 15.3-1 About Schematics
+
+System Image Version Number
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The controller version is modified to add a three-digit 0.0.0 suffix. The first digit represents the software CE mark, the second digit represents the control cabinet CE mark, and the third digit represents the manipulator CE mark. 0 represents a non-CE certified version, and 1 represents a CE certified version.
+
+.. image:: system/047.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figure 15.3‑2 Kernel Version Number and CE Certification Version Number Update
 
 Software Upgrade
 ~~~~~~~~~~~~~~~~~~~~~~~~~

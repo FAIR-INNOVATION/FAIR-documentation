@@ -24,7 +24,7 @@ Setting Tool Digital Outputs
     :stub-columns: 1
     :widths: 10 30
 
-    "prototype", "``SetToolDO (id, status, smooth=0, block=0)``"
+    "prototype", "``SetToolDO(id, status, smooth=0, block=0)``"
     "Description", "Setting the digital output of the tool"
     "Mandatory parameters", "- ``id``: io number, range [0~1];
     - ``status``: 0 - off, 1 - on;"

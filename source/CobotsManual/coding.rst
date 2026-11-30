@@ -1122,6 +1122,65 @@ When the value is positive, the left endpoint is skewed in the forward direction
 
 .. centered:: Figure 9.5-26-6 Zigzag weave (left) slope serration weave (right)
 
+Weave Function
+************************************************************************
+
+Overview
+""""""""""""""""""""""""""""""""""""
+
+**Weave**: While the tool moves forward as a whole, the end effector performs a regular reciprocating motion around a fixed point. As shown in the figure below: while the end effector advances along the X axis, it performs a weaving motion in the YZ plane, where L is the distance from the tool end point backward along the axis, theta is the angle between the left/right weaving position and the initial position, and the red line is the motion trajectory of the tool center point during weaving.
+
+.. note:: Note: Weave is not applicable to arc tracking function.
+
+.. image:: coding/640.png
+   :width: 2in
+   :align: center
+
+.. centered:: Figure 9.5-26-7 Weave Schematic
+
+Operation Procedure
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+**Step1**: Click "Teach Program" -> "Program Programming" -> "Weave" instruction, and set the weave parameters according to actual requirements.
+
+.. image:: coding/641.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.5-26-8 Weave Parameter Settings
+
+**Step2**: Click "Teach Program" -> "Program Programming" -> "Weave" instruction, click "Weave Start" and "Weave End" in sequence, and click the "Add" button to complete the weave instruction settings, then click "Apply" to add the weave instruction to the lua program.
+
+.. image:: coding/642.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.5-26-9 Weave Instruction Settings
+
+**Step3**: Manually adjust the instruction order for the lua program with weave only.
+
+.. image:: coding/643.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.5-26-10 Weave lua Program
+
+**Step4**: Click "Teach Program" -> "Program Programming" -> "Weave" instruction again, click "Weave Ramp Start" and "Weave Ramp End" in sequence, where the ramp mode can be selected as "Weave" or "Weave + Forward Speed", and click the "Add" button to complete the weave ramp instruction settings, then click "Apply" to add the weave ramp instruction to the lua program.
+
+.. image:: coding/644.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.5-26-11 Weave Ramp Settings
+
+**Step5**: Manually adjust the instruction order for the lua program with weave ramp.
+
+.. image:: coding/645.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.5-26-12 Weave Ramp lua
+
 TPD command
 ++++++++++++++++
 

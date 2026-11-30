@@ -409,19 +409,6 @@ Safety Configuration Parameters
 
 Robot Safety Parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Robot Speed
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-Click the menu bar "Initial Setup" -> "Safety", and click the "Robot Speed" submenu to enter the configuration interface.
-
-Robot speed is used to limit the robot's maximum linear velocity, linear acceleration, and joint angular acceleration.
-
-.. image:: safety/007.png
-   :width: 4in
-   :align: center
-
-.. centered:: Figure 7.4-1 Robot Speed
  
 Stop Deceleration Planning
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -688,6 +675,21 @@ Under the LA system:
    :align: center
 
 .. centered:: Figure 7.4-17 I/O Safety Function Configuration
+
+Safe Dual-Channel CI Three-Position Enabling Configuration
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+The robot DI/DO safety function configuration adds the three-position enabling-safety function. When the safety CI input three-position enabling is configured, the robot in manual mode can only be enabled when the external three-position enabling button is in the middle position.
+
+When the robot enables both the safety CI three-position enabling and the teach pendant three-position enabling at the same time, in manual mode both three-position enabling buttons must be in the middle position at the same time for the robot to execute enabling.
+
+When the robot enables CR certification and functional safety, in manual mode enabling must be performed through the three-position enabling button. At this time, the user can choose the safe dual-channel CI three-position enabling or the teach pendant three-position enabling, or use both at the same time.
+
+.. image:: safety/077.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figure 7.4-17-1 Safe Dual-Channel CI Three-Position Enabling Configuration
 
 Hardware
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1259,6 +1261,17 @@ The TCP limit speed range is 1-1000mm/s, and the default is 250mm/s.
    :align: center
 
 .. centered:: Figure 7.5-4 Dragging speed monitoring
+
+Speed Separation Monitoring
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+After the function is enabled, when a person enters the workspace and the sensor triggers the corresponding reduced speed, the controller continuously monitors the actual TCP speed of the robot. When the actual speed exceeds the set reduced speed threshold (settable from 0 to 200 mm/s), an alarm is triggered and the entire machine executes a safety stop action.
+
+.. image:: safety/078.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figure 7.5-4-1 Speed Separation Monitoring
 
 Position Holding Monitoring
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

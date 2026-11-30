@@ -39,6 +39,14 @@ Data Backup
 
 2. The backup package data includes tool coordinate system data, system configuration files, teaching point data, user programs, template programs, and user configuration files. When users need to transfer data from this robot to another robot for use, this function can be used to achieve it quickly.
 
+.. image:: application/051.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figure 14.2‑1-1 Import Data Package Backup
+
+3. The current data package backup function provides the option of whether to overwrite the security configuration. If the security configuration is not overwritten, no security password verification is required, and the security parameters are not overwritten during data package backup. If you choose to overwrite the security configuration parameters, you must enter the security password. After the security password verification is passed, the security parameters in the backup package can be used to overwrite the security configuration parameters of the current controller.
+
 Backup Package Integrity Verification Function
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -111,42 +111,31 @@ Set welding voltage
 
 Set weaving parameters  
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionchanged:: Java SDK-v1.0.5-3.8.2  
 
-.. code-block:: Java  
-    :linenos:  
+.. code-block:: Java
+    :linenos:
 
-    /**  
-    * @brief Set weaving parameters  
-    * @param [in] weaveNum Weaving parameter configuration ID  
-    * @param [in] weaveType Weaving type:  
-    *   0-Horizontal triangular wave  
-    *   1-Vertical L-shaped triangular wave  
-    *   2-Clockwise circular  
-    *   3-Counter-clockwise circular  
-    *   4-Horizontal sine wave  
-    *   5-Vertical L-shaped sine wave  
-    *   6-Vertical triangular wave  
-    *   7-Vertical sine wave  
-    * @param [in] weaveFrequency Weaving frequency (Hz)  
-    * @param [in] weaveIncStayTime Wait mode:  
-    *   0-Cycle excludes wait time  
-    *   1-Cycle includes wait time  
-    * @param [in] weaveRange Weaving amplitude (mm)  
-    * @param [in] weaveLeftRange Vertical triangular wave left chord length (mm)  
-    * @param [in] weaveRightRange Vertical triangular wave right chord length (mm)  
-    * @param [in] additionalStayTime Vertical triangular wave apex dwell time (ms)  
-    * @param [in] weaveLeftStayTime Left dwell time (ms)  
-    * @param [in] weaveRightStayTime Right dwell time (ms)  
-    * @param [in] weaveCircleRadio Circular weaving callback ratio (0-100%)  
-    * @param [in] weaveStationary Position wait:  
-    *   0-Continue moving during wait  
-    *   1-Stationary during wait  
-    * @param [in] weaveYawAngle Weaving direction azimuth angle (around Z-axis) in °  
-    * @param [in] weaveRotAngle Weaving direction azimuth angle (around X-axis) in °  
-    * @return Error code  
-    */  
-    int WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle);  
+    /**
+    * @brief Set weaving parameters
+    * @param [in] weaveNum Weaving parameter configuration number
+    * @param [in] weaveType Weaving type: 0-planar triangular wave weaving; 1-vertical L-shaped triangular wave weaving; 2-clockwise circular weaving; 3-counterclockwise circular weaving; 4-planar sine wave weaving; 5-vertical L-shaped sine wave weaving; 6-vertical triangular wave weaving; 7-vertical sine wave weaving
+    * @param [in] weaveFrequency Weaving frequency (Hz)
+    * @param [in] weaveIncStayTime Wait mode: 0-cycle does not include wait time; 1-cycle includes wait time
+    * @param [in] weaveRange Weaving amplitude (mm)
+    * @param [in] weaveLeftRange Left chord length of vertical triangular weaving (mm)
+    * @param [in] weaveRightRange Right chord length of vertical triangular weaving (mm)
+    * @param [in] additionalStayTime Stay time at the vertical triangular point of vertical triangular weaving (mm)
+    * @param [in] weaveLeftStayTime Left stay time of weaving (ms)
+    * @param [in] weaveRightStayTime Right stay time of weaving (ms)
+    * @param [in] weaveCircleRadio Circular weaving-feedback ratio (0-100%)
+    * @param [in] weaveStationary Weaving position wait: 0-position continues to move during wait time; 1-position is stationary during wait time
+    * @param [in] weaveYawAngle Azimuth angle of weaving direction (rotation around weaving Z axis), unit °
+    * @param [in] weaveRotAngle Roll angle of weaving direction (deflection around weaving X axis), unit ° [-180-180], default 0
+    * @param [in] weavePendulumLength Pendulum length of pendulum weaving, unit mm, default 0 (pendulum weaving disabled)
+    * @param [in] weavePendulumAngle Pendulum angle of pendulum weaving, unit °, default 0 (pendulum weaving disabled)
+    * @return Error code
+    */
+    public int WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle = 0, double weavePendulumLength = 0, double weavePendulumAngle = 0)
 
 Welding parameter setting code example  
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2048,3 +2037,411 @@ Weave Speed and Offset Test Code Example
       pkg = robot.GetRobotRealTimeState();
       System.out.println("\n  Final robot state: main_code=" + pkg.main_code + ", sub_code=" + pkg.sub_code);
     }
+
+Set Motion Real-Time Offset
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief  Set motion real-time offset
+    * @param [in] mode Offset coordinate system; 0-workpiece coordinate system; 1-base coordinate system; 2-tool coordinate system; 3-weaving coordinate system
+    * @param [in] offset Real-time offset [mm, °]
+    * @return  Error code
+    */
+    public int SetCartOffsetRT(int mode, DescPose offset)
+
+Set Motion Real-Time Offset Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    public static void cartOffsetPos(Robot robot)
+    {
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
+        while (true)
+        {
+            System.out.print("Please input offset y value: ");
+            try
+            {
+                double inputVal = scanner.nextDouble();
+                DescPose offsetPos = new DescPose();
+                offsetPos.tran.y = inputVal;
+                robot.SetCartOffsetRT(2, offsetPos);
+            }
+            catch (java.util.InputMismatchException e)
+            {
+                // Input error, clear input state
+                scanner.nextLine();
+                System.out.println("Invalid number!");
+            }
+        }
+    }
+
+    public static int TestSetCartOffsetRT(Robot robot)
+    {
+        int rtn = 0;
+        Thread th = new Thread(() -> cartOffsetPos(robot));
+        th.start();
+
+        JointPos j1 = new JointPos(-72.561, -38.933, 92.047, -143.101, -90.000, 17.439);
+        JointPos j2 = new JointPos(-100.211, -44.358, 105.565, -151.192, -90.007, -10.211);
+        DescPose d1 = new DescPose(-300.008, 599.999, -199.999, -0.013, -0.004, 0.000);
+        DescPose d2 = new DescPose(-0.004, 599.977, -200.038, -0.017, -0.004, 0.000);
+
+        ExaxisPos ex = new ExaxisPos(0.0, 0.0, 0.0, 0.0);
+        DescPose zeroOff = new DescPose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        while (true)
+        {
+            rtn = robot.MoveL(j1, d1, 1, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+            rtn = robot.MoveL(j2, d2, 1, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        }
+
+        //        return 0;
+    }
+
+Set Welding Type
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set welding type
+    * @param [in] type 0-arc welding; 1-laser welding
+    * @return Error code
+    */
+    public int SetWeldType(int type)
+
+Set Welder Manufacturer
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set welder manufacturer
+    * @param [in] value 101-Megmeet; 102-OTC; 103-Panasonic; 104-Miller; 1001-everlast laser welding
+    * @return Error code
+    */
+    public int SetWeldCompany(int value)
+
+Set Wire Feed Speed
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set wire feed speed
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Wire feed speed value
+    * @return Error code
+    */
+    public int SetWeldWFS(int io_type, double status)
+
+Set Welding Arc Length
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set welding arc length
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Arc length
+    * @return Error code
+    */
+    public int SetWeldArcLen(int io_type, int status)
+
+Set Arc Control Value
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set arc control value
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Arc control value
+    * @return Error code
+    */
+    public int SetWeldArcCtrl(int io_type, int status)
+
+Set Program Slot Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set program slot number
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Program slot number value
+    * @return Error code
+    */
+    public int SetWeldSlot(int io_type, int status)
+
+Set "Welding Prohibition"
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the "welding prohibition" DO
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status 0-turn off "welding prohibition"; 1-turn on "welding prohibition"
+    * @return Error code
+    */
+    public int SetWeldDisable(int io_type, int status)
+
+Set Wire Feed Speed UDP Custom Control Word Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the wire feed speed UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 44
+    * @return Error code
+    */
+    public int SetweldWFSUdpNum(int udpNum)
+
+Set Arc Length UDP Custom Control Word Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the arc length UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 45
+    * @return Error code
+    */
+    public int SetWeldArcLenUdpNum(int udpNum)
+
+Set Arc Control UDP Custom Control Word Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the arc control UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 46
+    * @return Error code
+    */
+    public int SetWeldArcCtrlUdpNum(int udpNum)
+
+Set Program Slot Number UDP Custom Control Word Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the program slot number UDP custom control word sequence number
+    * @param [in] udpNum UDP custom control word sequence number, default 47
+    * @return Error code
+    */
+    public int SetWeldSlotUdpNum(int udpNum)
+
+Set "Welding Prohibition" UDP Extended DO Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the "welding prohibition" UDP extended DO sequence number
+    * @param [in] DONum UDP extended DO sequence number, default 18
+    * @return Error code
+    */
+    public int SetWeldDisableExtDoNum(int DONum)
+
+Set "Synergic Status" UDP Extended DI Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the "synergic status" UDP extended DI sequence number
+    * @param [in] DINum UDP extended DI sequence number, default -1 not enabled
+    * @return Error code
+    */
+    public int SetWeldSynStateExtDINum(int DINum)
+
+Welder Setting Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    public static void TestWeldSetParam(Robot robot)
+    {
+        JointPos j1 = new JointPos(-115.844, -49.503, 92.747, -133.077, -89.998, -25.868);
+        JointPos j2 = new JointPos(-149.585, -45.684, 82.489, -126.665, -90.092, -59.608);
+        DescPose d1 = new DescPose(198.357, 643.556, 103.910, 179.851, 0.075, 0.023);
+        DescPose d2 = new DescPose(565.183, 449.906, 118.825, 179.849, 0.074, 0.023);
+        ExaxisPos ex = new ExaxisPos(0.0, 0.0, 0.0, 0.0);
+        DescPose zeroOff = new DescPose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+
+        int rtn;
+        // 1) Select arc welding and Miller welder; afterwards io_type=1 sends via the UDP link
+        rtn = robot.SetWeldType(0);                 // 0-arc welding; 1-laser welding
+        System.out.println("SetWeldType(arc welding): " + rtn);
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        System.out.println("SetWeldCompany(Miller): " + rtn);
+        rtn = robot.ExtDevLoadUDPDriver();          // Establish robot UDP peripheral communication
+        System.out.println("ExtDevLoadUDPDriver: " + rtn);
+        robot.Sleep(2000);
+
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        System.out.println("moveL errcode:" + rtn);
+
+        // 2) Default control words 44~47 → D242~D245
+        rtn = robot.SetweldWFSUdpNum(44);
+        System.out.println("SetweldWFSUdpNum(44): " + rtn);
+        rtn = robot.SetWeldArcLenUdpNum(45);
+        System.out.println("SetWeldArcLenUdpNum(45): " + rtn);
+        rtn = robot.SetWeldArcCtrlUdpNum(46);
+        System.out.println("SetWeldArcCtrlUdpNum(46): " + rtn);
+        rtn = robot.SetWeldSlotUdpNum(47);
+        System.out.println("SetWeldSlotUdpNum(47): " + rtn);
+        robot.Sleep(3000);
+
+        rtn = robot.SetWeldWFS(1, 300.0);           // Wire feed speed 300 (double)
+        System.out.println("SetWeldWFS(300): " + rtn);
+        rtn = robot.SetWeldArcLen(1, 0);            // Arc length 0 (500 is the median)
+        System.out.println("SetWeldArcLen(0): " + rtn);
+        rtn = robot.SetWeldArcCtrl(1, 25);          // Arc control 25 (default value)
+        System.out.println("SetWeldArcCtrl(25): " + rtn);
+        rtn = robot.SetWeldSlot(1, 1);              // Program slot number 1
+        System.out.println("SetWeldSlot(1): " + rtn);
+        System.out.println(">>> Please confirm that PLC D242~D245 have been updated to 300/0/25/1");
+        robot.Sleep(3000);
+
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        System.out.println("moveL errcode:" + rtn);
+
+        // 3) Change custom control words to 48~51 → D246~D249
+        rtn = robot.SetweldWFSUdpNum(48);
+        System.out.println("SetweldWFSUdpNum(48): " + rtn);
+        rtn = robot.SetWeldArcLenUdpNum(49);
+        System.out.println("SetWeldArcLenUdpNum(49): " + rtn);
+        rtn = robot.SetWeldArcCtrlUdpNum(50);
+        System.out.println("SetWeldArcCtrlUdpNum(50): " + rtn);
+        rtn = robot.SetWeldSlotUdpNum(51);
+        System.out.println("SetWeldSlotUdpNum(51): " + rtn);
+        robot.Sleep(3000);
+
+        // 4) Write the same group of control words (48~51) for 10 consecutive cycles: each of the 4 values +1 per cycle, 2-second interval, convenient for the PLC to observe D246~D249
+        for (int i = 1; i <= 10; i++)
+        {
+            double wfs = 350.0 + i;
+            int arcLen = 10 + i;
+            int arcCtrl = 30 + i;
+            int slot = 1 + (i - 1) % 8;             // Slot number range 1~8, wraps around when exceeded
+
+            rtn = robot.SetWeldWFS(1, wfs);
+            rtn = robot.SetWeldArcLen(1, arcLen);
+            rtn = robot.SetWeldArcCtrl(1, arcCtrl);
+            rtn = robot.SetWeldSlot(1, slot);
+
+            System.out.println(">>> [" + i + "/10] D246~D249 should be updated to " + wfs + "/" + arcLen + "/" + arcCtrl + "/" + slot);
+            robot.Sleep(500);
+        }
+
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        System.out.println("moveL errcode:" + rtn);
+
+        // 5) Welding prohibition: extended DO sequence number defaults to 18, corresponding to bit 2 of D257
+        rtn = robot.SetWeldDisableExtDoNum(18);
+        System.out.println("SetWeldDisableExtDoNum(18): " + rtn);
+        rtn = robot.SetWeldDisable(1, 1);
+        System.out.println("SetWeldDisable(1): " + rtn);
+        System.out.println(">>> Please confirm that PLC D257.2 is set to 1 and will automatically return to 0 after 5 seconds");
+        robot.Sleep(1500);
+        rtn = robot.SetWeldDisable(1, 0);
+        System.out.println("SetWeldDisable(0): " + rtn);
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        System.out.println("moveL errcode:" + rtn);
+    }
+
+Get "Synergic Status"
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Get the "synergic status"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] synState 0-non-synergic; 1-synergic
+    * @return Error code
+    */
+    public int GetWeldSynState(int io_type, ref int synState)
+
+Set "Wire Feed Speed" UDP Custom Status Word Sequence Number
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Set the "wire feed speed" UDP custom status word sequence number
+    * @param [in] udpNum UDP custom status word sequence number, default 47
+    * @return Error code
+    */
+    public int SetWeldWfsFeedbackUdpNum(int udpNum)
+
+Get Current "Wire Feed Speed" Value
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    /**
+    * @brief Get the current "wire feed speed" value
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] weldWfsFdbk Current wire feed speed
+    * @return Error code
+    */
+    public int GetWeldWfsFeedback(int io_type, double[] weldWfsFdbk)
+
+Welder Feedback Printing Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: Java
+    :linenos:
+
+    public static void TestWeldFeedback(Robot robot)
+    {
+        int rtn;
+
+        rtn = robot.SetWeldType(0);                 // 0-arc welding; 1-laser welding
+        System.out.println("SetWeldType(arc welding): " + rtn);
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        System.out.println("SetWeldCompany(Miller): " + rtn);
+        rtn = robot.ExtDevLoadUDPDriver();          // Establish robot UDP peripheral communication
+        System.out.println("ExtDevLoadUDPDriver: " + rtn);
+        rtn = robot.SetWeldSynStateExtDINum(0);     // Set the DI for synergic status
+        System.out.println("SetWeldSynStateExtDINum: " + rtn);
+        rtn = robot.SetWeldWfsFeedbackUdpNum(47);   // Set the UDP status word sequence number for wire feed speed feedback
+        System.out.println("SetWeldWfsFeedbackUdpNum(47): " + rtn);
+        robot.Sleep(3000);
+
+        ROBOT_STATE_PKG pkg = new ROBOT_STATE_PKG();
+        int count = 1800;
+        for (int i = 0; i < count; i++)
+        {
+            pkg = robot.GetRobotRealTimeState();
+
+            // C# ref double → Java single-element array
+            double[] wfs = new double[]{0};
+            int wfsRtn = robot.GetWeldWfsFeedback(1, wfs);      // io_type=1 UDP
+
+            // C# ref int → Java single-element array
+            int[] synState = new int[]{-1};
+            int synRtn = robot.GetWeldSynState(1, synState);    // io_type=1 UDP
+
+            // C# ref int, ref int → Java single-element array
+            int[] maincode=new int[1];
+            int[] subcode=new int[1];
+            robot.GetRobotErrorCode(maincode, subcode);
+
+            System.out.printf("[%d] Voltage=%.2fV Current=%.2fA WireFeedSpeed=%.2f(rtn=%d) Synergic=%d(rtn=%d) MainFault=%d SubFault=%d %n",
+                    i, pkg.weldVoltage, pkg.weldCurrent,
+                    wfs[0], wfsRtn,
+                    synState[0], synRtn,
+                    maincode[0], subcode[0]
+                    );
+
+            robot.Sleep(500);
+        }
+    }    

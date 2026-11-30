@@ -13,6 +13,19 @@ Version Update Description
      - **Date**
      - **Update Description**
 
+   * - V4.0.2
+     - 2026-11-27
+     - | 1. Added GetDHCompenMode() interface for obtaining the robot DH compensation model;
+       | 2. Added GetDHAllParam() interface for obtaining robot DH2.0 parameters, outputting five parameter groups: d, a, alpha, beta, and theta;
+       | 3. Modified WeaveSetPara() weaving parameter setting interface, adding weavePendulumLength (pendulum weaving length) and weavePendulumAngle (pendulum weaving angle) parameters, with default value 0; when pendulum weaving is not enabled, it is still sent with the original 14 parameters, compatible with older controllers;
+       | 4. Added SetCartOffsetRT() real-time motion offset setting interface, sent with low latency via the 8080 command frame (cmdID 1368);
+       | 5. Added welding parameter setting interfaces SetWeldType(), SetWeldCompany(), SetWeldWFS(), SetWeldArcLen(), SetWeldArcCtrl(), SetWeldSlot(), SetWeldDisable(), and UDP custom control word configuration interfaces SetweldWFSUdpNum(), SetWeldArcLenUdpNum(), SetWeldArcCtrlUdpNum(), SetWeldSlotUdpNum(), SetWeldDisableExtDoNum(), SetWeldSynStateExtDINum();
+       | 6. Added welding status feedback interfaces GetWeldSynState() for obtaining synergic status, GetWeldWfsFeedback() for obtaining actual wire feed speed, and status word configuration interface SetWeldWfsFeedbackUdpNum();
+       | 7. Added end suction cup interfaces SetAxleSuckerFunc(), GetAxleSuckerFunc(), SetAxleSuckerCtrl(), SetAxleSuckerAct(), GetAxleSuckerState(), WaitAxleSuckerState(); the end suction cup function codes add Bit11-channel 1 control enable and Bit12-channel 2 control enable;
+       | 8. Modified SetAxleLuaEnableDeviceType(), GetAxleLuaEnableDeviceType(), GetAxleLuaEnableDevice(), adding an end suction cup device enable item;
+       | 9. Added code examples for DH parameters, pendulum weaving, real-time offset, welder settings, welder feedback, and end suction cup;
+       | 10. Modified DataPackageUpgrade() data backup package upload upgrade interface, adding isSafetyParamUpgrade (whether to upgrade safety configuration parameters) and pwd (safety password) parameters;
+       
    * - V4.0.1
      - 2026-10-27
      - | 1. Modified the comments of the GetGripperMotionDone() interface for getting the gripper motion status. Since version 401, the end-effector protocol and the gripper motion status feedback definition of adapted devices are unified, and status adds 3 = motion completed and object dropped detected;

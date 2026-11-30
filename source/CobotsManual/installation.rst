@@ -2303,16 +2303,16 @@ This series of robots can be equipped with three control boxes with different po
      - 5000W/48VDC/104A
 
    * - **AC narrow voltage 2kW**
-     - 176-264VDC/10A/Single Machine/50Hz
-     - 2000W/48VDC/41A
+     - 176-264VAC/10A/Single Phase/50Hz
+     - 2000W/48VAC/41A
 
    * - **AC wide voltage 2kW**
-     - 100-240VDC/10A/Single Machine/50-60Hz
-     - 2000W/48VDC/41A
+     - 100-240VAC/10A/Single Phase/50-60Hz
+     - 2000W/48VAC/41A
 
    * - **AC wide voltage 5kW**
-     - 100-240VDC/16A/Single Machine/50-60Hz
-     - 5000W/48VDC/104A
+     - 100-240VAC/16A/Single Phase/50-60Hz
+     - 5000W/48VAC/104A
   
 .. warning:: 
 	Before wiring, please ensure that the power supply is turned off and hang a safety warning sign next to it.

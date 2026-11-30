@@ -13,6 +13,18 @@ Version Update Description
      - **Date**
      - **Update Description**
 
+   * - V4.0.2
+     - 2026-11-27
+     - | 1. Modified the WeaveSetPara() weaving parameter setting interface, adding weavePendulumLength (pendulum weaving length) and weavePendulumAngle (pendulum weaving angle) parameters, with default value 0; when pendulum weaving is not enabled, it is still sent with the original 14 parameters, compatible with older controllers;
+       | 2. Modified the SetAxleLuaEnableDeviceType(), GetAxleLuaEnableDeviceType(), GetAxleLuaEnableDevice() interfaces, adding an end suction cup device enable item;
+       | 3. Modified the DataPackageUpgrade() data backup package upload interface, adding parameters for whether to upload safety configuration parameters and the safety password, with safety configuration parameters not uploaded by default;
+       | 4. Added the GetDHCompenMode() interface for obtaining the robot DH compensation model;
+       | 5. Added the GetDHAllParam() interface for obtaining robot DH2.0 parameters, outputting five parameter groups: d, a, alpha, beta, and theta;
+       | 6. Added the SetCartOffsetRT() real-time motion offset setting interface, sent with low latency via the 8080 command frame (cmdID 1368);
+       | 7. Added welding parameter setting interfaces SetWeldType(), SetWeldCompany(), SetWeldWFS(), SetWeldArcLen(), SetWeldArcCtrl(), SetWeldSlot(), SetWeldDisable(), and UDP custom control word configuration interfaces SetweldWFSUdpNum(), SetWeldArcLenUdpNum(), SetWeldArcCtrlUdpNum(), SetWeldSlotUdpNum(), SetWeldDisableExtDoNum(), SetWeldSynStateExtDINum();
+       | 8. Added welding status feedback interfaces GetWeldSynState() for obtaining synergic status, GetWeldWfsFeedback() for obtaining actual wire feed speed, and status word configuration interface SetWeldWfsFeedbackUdpNum();
+       | 9. Added end suction cup interfaces SetAxleSuckerFunc(), GetAxleSuckerFunc(), SetAxleSuckerCtrl(), SetAxleSuckerAct(), GetAxleSuckerState(), WaitAxleSuckerState(); the end suction cup function codes add Bit11-channel 1 control enable and Bit12-channel 2 control enable;
+
    * - V4.0.1
      - 2026-10-27
      - | 1. Modified the parameter descriptions of the GetGripperMotionDone() command for getting the gripper motion status and the GripperWaitMotionDone() command for waiting for gripper motion completion; the gripper motion status parameter adds the motion completed and object dropped detected status;
