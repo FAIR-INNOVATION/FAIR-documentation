@@ -53,7 +53,7 @@ Palletizer frcap
                <a href="_static/_doc/Palletizer-v2.2.0.zip" class="sd-btn sd-btn-primary sd-btn-sm" download style="border-radius:8px;padding:5px 12px;font-size:16px;background:#1a1a1a;color:#fff;border:1px solid #1a1a1a;text-decoration:none;">Download</a>
             </div>
 
-Loading and Unloading Cap
+TendingCap
 ------------------------------------------------------ 
 
 .. grid:: 1 1 1 1
@@ -74,7 +74,7 @@ Loading and Unloading Cap
                   <rect x="10" y="12" width="4" height="4" rx="1"/>
                </svg>
             </span>
-            <span style="font-size:20px;font-weight:600;color:#1a1a1a;">Loading and Unloading Cap</span>
+            <span style="font-size:20px;font-weight:600;color:#1a1a1a;">TendingCap</span>
          </div>
 
       .. raw:: html
@@ -98,6 +98,6 @@ Loading and Unloading Cap
             <span class="badge-official" style="background:rgba(22,163,74,0.1);color:#16a34a;font-size:16px;padding:2px 8px;border-radius:4px;">Official</span>
             <span class="badge-official" style="background:rgba(127, 182, 228, 0.1);color:#2563eb;font-size:16px;padding:2px 8px;border-radius:4px;margin-left:8px;">v1.2.0</span>
             <div style="display:flex;gap:8px;margin-left:auto;">
-               <a href="_static/_doc/Loading and Unloading Cap Software User Manual-V1.2.0.pdf" class="sd-btn sd-btn-outline-primary sd-btn-sm" style="border:1px solid #e5e5e5;border-radius:8px;padding:5px 12px;font-size:16px;color:#1a1a1a;background:#fff;text-decoration:none;">User Manual</a>
+               <a href="_static/_doc/TendingCap User Manual-V1.2.0.pdf" class="sd-btn sd-btn-outline-primary sd-btn-sm" style="border:1px solid #e5e5e5;border-radius:8px;padding:5px 12px;font-size:16px;color:#1a1a1a;background:#fff;text-decoration:none;">User Manual</a>
                <a href="_static/_doc/TendingCap-v1.2.0.plugin" class="sd-btn sd-btn-primary sd-btn-sm" download style="border-radius:8px;padding:5px 12px;font-size:16px;background:#1a1a1a;color:#fff;border:1px solid #1a1a1a;text-decoration:none;">Download</a>
             </div>
