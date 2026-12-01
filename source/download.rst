@@ -147,6 +147,18 @@ Robot Certification:
      - ✅
      - :download:`download <_static/_doc/Functional safety certification.pdf>`
 
+   * - **Cybersecurity Certificate**
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - :download:`Download <_static/_doc/Cybersecurity_Certificate.pdf>`
+     
    * - **KCs Certificate**
      - ✅
      - ✅
