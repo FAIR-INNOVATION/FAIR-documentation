@@ -373,7 +373,7 @@ Zero position identification model
 FAIRINO SimMachine
 -----------------------
 
-    :download:`FAIRINO SimMachine VMware <https://console.box.lenovo.com/l/zothIL>`
+    :download:`FAIRINO SimMachine System <https://console.box.lenovo.com/l/zothIL>`
     
     :download:`FAIRINO SimMachine Docker <https://console.box.lenovo.com/l/10kunD>`
     
