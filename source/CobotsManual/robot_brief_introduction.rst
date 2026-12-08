@@ -512,7 +512,7 @@ The Denavit–Hartenberg parameters of FR series collaborative robots are shown 
    * - Joint3
      - 0
      - 0
-     - -8160
+     - -816
      - 0
      - Link3
      - 4.61
