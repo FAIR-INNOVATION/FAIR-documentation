@@ -286,7 +286,7 @@ Ontology & Dimensional Drawings
 FAIRINO SimMachine
 -----------------------
 
-    :download:`FAIRINO SimMachine VMware <https://drive.google.com/file/d/1-DWUggoQqcyK0kxTlt0E8hdzr-1HuokA/view?usp=drive_link>`
+    :download:`FAIRINO SimMachine System <https://drive.google.com/file/d/1-DWUggoQqcyK0kxTlt0E8hdzr-1HuokA/view?usp=drive_link>`
     
     :download:`FAIRINO SimMachine Docker <https://drive.google.com/file/d/1VmvkelUHc6Uw17_5mjKRMHx76WU3VN0r/view?usp=drive_link>`
 
