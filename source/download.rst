@@ -349,7 +349,7 @@ Zero position identification model
 FAIRINO SimMachine
 -----------------------
 
-    :download:`FAIRINO SimMachine VMware <https://drive.google.com/file/d/1sy82Q8MZV-NB8tH4jXQlGMRvsGJ9iiGm/view?usp=drive_link>`
+    :download:`FAIRINO SimMachine System <https://drive.google.com/file/d/1sy82Q8MZV-NB8tH4jXQlGMRvsGJ9iiGm/view?usp=drive_link>`
     
     :download:`FAIRINO SimMachine Docker <https://drive.google.com/file/d/1cNQxX0jxsvwNod8uQxhdecXm9NYDJfy2/view?usp=sharing>`
 
