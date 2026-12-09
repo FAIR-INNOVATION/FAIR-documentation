@@ -1962,7 +1962,7 @@ When installing the robot on the mounting base, use four M8 bolts with a strengt
   
   .. centered:: Figure 3.4-7 FR5 model collaborative robot low requirement mounting base
 
-Installation requirements for FR10&FR16 robot
+Installation requirements for FR5-WML&FR10&FR16 robot
 ++++++++++++++++++++++++++++++++++++++++++++++++
 
 When installing the robot on the mounting base, use four M8 bolts with a strength of not less than 8.8 to fix the robot on the mounting base. The bolts must be tightened with a torque of not less than 25Nm.Suggest using two on the mounting base φ 8mm pin hole matched with pins for robot positioning to improve robot installation accuracy and prevent robot movement due to collisions and other factors.When the robot has high operating accuracy requirements, please be sure to add pins to position the robot.
@@ -1971,7 +1971,7 @@ When installing the robot on the mounting base, use four M8 bolts with a strengt
 	:align: center
 	:width: 6in
 
-.. centered:: Figure 3.4-8 FR10&FR16 model collaborative robot installation size
+.. centered:: Figure 3.4-8 FR5-WML&FR10&FR16 model collaborative robot installation size
 
 .. important:: 
   According to different application scenarios, we recommend several robot installation bases as follows
@@ -1982,7 +1982,7 @@ When installing the robot on the mounting base, use four M8 bolts with a strengt
     :align: center
     :width: 3in
 
-  .. centered:: Figure 3.4-9 FR10&FR16 model collaborative robot low requirement mounting base
+  .. centered:: Figure 3.4-9 FR5-WML&FR10&FR16 model collaborative robot low requirement mounting base
   
   (II)For situations where the motion speed is fast, the running speed is high, and the accuracy requirements are high, it is recommended to install the robot on the following base and fix it on a solid ground.
 
@@ -1990,7 +1990,7 @@ When installing the robot on the mounting base, use four M8 bolts with a strengt
     :align: center
     :width: 3in
 
-  .. centered:: Figure 3.4-10 FR10&FR16 Model Collaborative Robot High Demand Mounting Base
+  .. centered:: Figure 3.4-10 FR5-WML&FR10&FR16 Model Collaborative Robot High Demand Mounting Base
 
 Installation requirements for FR20&FR30 robot
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
