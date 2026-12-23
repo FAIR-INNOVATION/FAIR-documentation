@@ -278,6 +278,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 0.16
      - 0.10
 
+   * - **FR5-WML**
+     - 0.64
+     - 0.70
+     - 0.69
+     - 0.42
+     - 0.25
+     - 0.13
+
    * - **FR10**
      - 0.64
      - 0.70
@@ -363,6 +371,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 310
      - 150
      - 120
+
+   * - **FR5-WML**
+     - 460
+     - 540
+     - 510
+     - 330
+     - 170
+     - 140
 
    * - **FR10**
      - 460
@@ -463,6 +479,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 0.19
      - 0.12
 
+   * - **FR5-WML**
+     - 0.66
+     - 0.73
+     - 0.71
+     - 0.45
+     - 0.27
+     - 0.14
+
    * - **FR10**
      - 0.66
      - 0.73
@@ -548,6 +572,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 330
      - 180
      - 140
+
+   * - **FR5-WML**
+     - 480
+     - 570
+     - 530
+     - 360
+     - 190
+     - 170
 
    * - **FR10**
      - 480
@@ -635,6 +667,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 0.21
      - 0.15
 
+   * - **FR5-WML**
+     - 0.69
+     - 0.75
+     - 0.74
+     - 0.47
+     - 0.30
+     - 0.18
+
    * - **FR10**
      - 0.69
      - 0.75
@@ -720,6 +760,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 350
      - 190
      - 160
+
+   * - **FR5-WML**
+     - 500
+     - 580
+     - 550
+     - 370
+     - 210
+     - 180
 
    * - **FR10**
      - 500
