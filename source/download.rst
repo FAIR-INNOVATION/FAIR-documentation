@@ -420,7 +420,7 @@ Communication Command Protocol
 
 Robot software
 ---------------------------------
-    :download:`FAIRINO-CobotSoftware-QX-V4.0.2-20261127.zip <https://console.box.lenovo.com/l/31LhGm>`
+    :download:`FAIRINO-CobotSoftware-QX-V4.0.2.1-20261224.zip <https://console.box.lenovo.com/l/31LhGm>`
     
-    :download:`FAIRINO-CobotSoftware-LA-V4.0.2-20261127.zip <https://console.box.lenovo.com/l/S5735c>`
+    :download:`FAIRINO-CobotSoftware-LA-V4.0.2.1-20261224.zip <https://console.box.lenovo.com/l/S5735c>`
     
