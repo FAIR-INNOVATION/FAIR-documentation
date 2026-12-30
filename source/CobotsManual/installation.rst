@@ -310,6 +310,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 0.31
      - 0.22
 
+   * - **FR30**
+     - 0.69
+     - 0.75
+     - 0.80
+     - 0.48
+     - 0.31
+     - 0.22
+
 .. centered:: Table 3.1-2 Category 0 stop time (ms)
 .. list-table::
    :widths: 10 15 15 15 15 15 15
@@ -397,6 +405,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 130
 
    * - **FR20**
+     - 540
+     - 600
+     - 700
+     - 400
+     - 260
+     - 170
+
+   * - **FR30**
      - 540
      - 600
      - 700
@@ -511,6 +527,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 0.33
      - 0.25
 
+   * - **FR30**
+     - 0.71
+     - 0.78
+     - 0.82
+     - 0.51
+     - 0.33
+     - 0.25
+
 .. centered:: Table 3.1-4 Safety stop time(ms)
 .. list-table::
    :widths: 10 15 15 15 15 15 15
@@ -598,6 +622,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 150
 
    * - **FR20**
+     - 560
+     - 630
+     - 720
+     - 430
+     - 280
+     - 200
+
+   * - **FR30**
      - 560
      - 630
      - 720
@@ -699,6 +731,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 0.36
      - 0.27
 
+   * - **FR30**
+     - 0.74
+     - 0.80
+     - 0.85
+     - 0.53
+     - 0.36
+     - 0.27
+
 .. centered:: Table 3.1-6 Soft limit stop time(ms)
 .. list-table::
    :widths: 10 15 15 15 15 15 15
@@ -786,6 +826,14 @@ Joint 1, joint 6 testing robot levels, the rotating shaft is perpendicular to th
      - 170
 
    * - **FR20**
+     - 580
+     - 640
+     - 740
+     - 440
+     - 300
+     - 210
+
+   * - **FR30**
      - 580
      - 640
      - 740
