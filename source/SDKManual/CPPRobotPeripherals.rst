@@ -2760,3 +2760,483 @@ End Suction Cup Interface Code Example
         robot.CloseRPC();
         robot.Sleep(1000);
     }    
+
+Set Polishing Head Enable State
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the polishing head enable state
+    * @param [in] state 0-not enabled; 1-enabled
+    * @return Error code
+    */
+    errno_t PolishingDeviceEnable(int state);
+
+Clear Polishing Head Error
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Clear the polishing head error
+    * @return Error code
+    */
+    errno_t PolishingClearError();
+
+Reset Polishing Head Torque Sensor
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Reset the polishing head torque sensor
+    * @return Error code
+    */
+    errno_t PolishingTorqueSensorReset();
+
+Set Polishing Head Target Speed
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the target speed
+    * @param [in] vel Target speed value (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetTargetVelocity(int vel);
+    
+Set Polishing Head Target Polishing Contact Force
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the target polishing contact force
+    * @param [in] torque Target polishing contact force (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetTargetTorque(int torque);
+    
+Set Polishing Head Target Extension Distance
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the target extension distance
+    * @param [in] pos Target position (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetTargetPosition(int pos);
+
+Set Polishing Head Control Mode
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the control mode
+    * @param [in] mode Control mode (pass-through, the meaning of the value is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetOperationMode(int mode);
+    
+Set Polishing Head Target Contact Force
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Polishing head set target contact force
+    * @param [in] value Target contact force (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetTargetTouchForce(int value);
+    
+Set Polishing Head Transition Time from Contact Force to Set Force
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Polishing head set the transition time from contact force to set force
+    * @param [in] value Time (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetTargetTouchTime(int value);
+    
+Set Polishing Head Workpiece Weight
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Polishing head set workpiece weight
+    * @param [in] value Workpiece weight (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t PolishingSetWorkPieceWeight(int value);
+    
+Set Current Polishing Head Type
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Set the current polishing head type
+    * @param [in] polishType Polishing head type 101-Saiweide; 102-Daru DFC; 103-SUHNER EFC; 104-FAIRINO EFC-200
+    * @return Error code
+    */
+    errno_t SetPolishType(int polishType);
+    
+Set Polishing Head Position Limit
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Polishing head set position limit
+    * @param [in] minPos Minimum position limit (pass-through, the unit is determined by the polishing head)
+    * @param [in] maxPos Maximum position limit (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t SetPolishPosLimit(int minPos, int maxPos);
+    
+Set Polishing Head Speed Limit
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Polishing head set speed limit
+    * @param [in] velLmt Speed limit (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t SetPolishVelLimit(int velLmt);
+    
+Get Polishing Head Real-time Status Feedback
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Get the polishing head real-time status feedback
+    * @param [out] polishType Currently effective type 101-Saiweide 102-Daru DFC 103-SUHNER EFC 104-FAIRINO EFC-200
+    * @param [out] errorCode Polishing head error code 0-no error, other-polishing head error code
+    * @param [out] actualTorque Currently fed back polishing torque (int16, the unit is determined by the polishing head)
+    * @param [out] actualPos Currently fed back polishing position (double, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    errno_t GetPolishingState(int& polishType, int& errorCode, int& actualTorque, double& actualPos);
+
+Saiweide Polishing Head Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    void PrintPolishingState10(FRRobot* robot ,const std::string& tag)
+    {
+        for (int i = 0; i < 10; ++i)
+        {
+            int polishType = 0, errorCode = 0, actualTorque = 0;
+            double actualPos = 0.0;
+            int rtn = robot->GetPolishingState(polishType, errorCode, actualTorque, actualPos);
+            std::cout << "[" << tag << "] GetPolishingState[" << i + 1
+                << "] rtn=" << rtn
+                << " type=" << polishType
+                << " err=" << errorCode
+                << " torque=" << actualTorque
+                << " pos=" << actualPos
+                << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    }
+
+    int TestSWDPolishing()
+    {
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        std::cout << "========== SWD(101) Polishing Test ==========" << std::endl;
+        std::cout << "SetPolishType(101) rtn=" << robot.SetPolishType(101) << std::endl;
+        int uploadRtn_SWD = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SWDPOLISH.lua");
+        std::cout << "OpenLuaUpload(CtrlDev_SWDPOLISH.lua) rtn=" << uploadRtn_SWD << std::endl;
+        int nameRtn_SWD = robot.SetCtrlOpenLUAName(1, "CtrlDev_SWDPOLISH.lua");
+        std::cout << "SetCtrlOpenLUAName(1,CtrlDev_SWDPOLISH.lua) rtn=" << nameRtn_SWD << std::endl;
+        int unloadRtn_SWD = robot.UnloadCtrlOpenLUA(1);
+        std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_SWD << std::endl;
+        int loadRtn_SWD = robot.LoadCtrlOpenLUA(1);
+        std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_SWD << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        std::cout << "PolishingDeviceEnable(1) rtn=" << robot.PolishingDeviceEnable(1) << std::endl;
+        std::cout << "PolishingClearError rtn=" << robot.PolishingClearError() << std::endl;
+        std::cout << "PolishingTorqueSensorReset rtn=" << robot.PolishingTorqueSensorReset() << std::endl;
+        for (int i = 0; i < 10; ++i)
+        {
+            int vel = 20 + i * 10;
+            int torque = 5 + i * 5;
+            int pos = 10 + i * 10;
+            int mode = i % 3;
+            int touchForce = 5 + i * 5;
+            int touchTime = 100 + i * 100;
+            int weight = 1000 + i * 1000;
+            std::cout << "---- SWD cycle " << (i + 1) << "/10 ----" << std::endl;
+            std::cout << "PolishingSetTargetVelocity(" << vel << ") rtn=" << robot.PolishingSetTargetVelocity(vel) << std::endl;
+            std::cout << "PolishingSetTargetTorque(" << torque << ") rtn=" << robot.PolishingSetTargetTorque(torque) << std::endl;
+            std::cout << "PolishingSetTargetPosition(" << pos << ") rtn=" << robot.PolishingSetTargetPosition(pos) << std::endl;
+            std::cout << "PolishingSetOperationMode(" << mode << ") rtn=" << robot.PolishingSetOperationMode(mode) << std::endl;
+            std::cout << "PolishingSetTargetTouchForce(" << touchForce << ") rtn=" << robot.PolishingSetTargetTouchForce(touchForce) << std::endl;
+            std::cout << "PolishingSetTargetTouchTime(" << touchTime << ") rtn=" << robot.PolishingSetTargetTouchTime(touchTime) << std::endl;
+            std::cout << "PolishingSetWorkPieceWeight(" << weight << ") rtn=" << robot.PolishingSetWorkPieceWeight(weight) << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            PrintPolishingState10(&robot, "SWD");
+        }
+        std::cout << "PolishingDeviceEnable(0) rtn=" << robot.PolishingDeviceEnable(0) << std::endl;
+        robot.CloseRPC();
+        robot.Sleep(100);
+        return 0;
+    }
+
+SUHNER Polishing Head Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    void PrintPolishingState10(FRRobot* robot ,const std::string& tag)
+    {
+        for (int i = 0; i < 10; ++i)
+        {
+            int polishType = 0, errorCode = 0, actualTorque = 0;
+            double actualPos = 0.0;
+            int rtn = robot->GetPolishingState(polishType, errorCode, actualTorque, actualPos);
+            std::cout << "[" << tag << "] GetPolishingState[" << i + 1
+                << "] rtn=" << rtn
+                << " type=" << polishType
+                << " err=" << errorCode
+                << " torque=" << actualTorque
+                << " pos=" << actualPos
+                << std::endl;
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    }
+
+    int TestSUHNERPolishing()
+    {
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        std::cout << "========== SHUNER(103) Polishing Test ==========" << std::endl;
+        std::cout << "SetPolishType(103) rtn=" << robot.SetPolishType(103) << std::endl;
+        int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SUHNERPOLISH.lua");
+        std::cout << "OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn=" << uploadRtn_SHUNER << std::endl;
+        int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SUHNERPOLISH.lua");
+        std::cout << "SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn=" << nameRtn_SHUNER << std::endl;
+        int unloadRtn_SHUNER = robot.UnloadCtrlOpenLUA(1);
+        std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_SHUNER << std::endl;
+        int loadRtn_SHUNER = robot.LoadCtrlOpenLUA(1);
+        std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_SHUNER << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        for (int i = 0; i < 10; ++i)
+        {
+            int minPos = -50 - i * 10;
+            int maxPos = 50 + i * 10;
+            int torque = 5 + i * 5;
+            int weight = 1000 + i * 1000;
+            std::cout << "---- SHUNER cycle " << (i + 1) << "/10 ----" << std::endl;
+            std::cout << "SetPolishPosLimit(" << minPos << "," << maxPos << ") rtn=" << robot.SetPolishPosLimit(minPos, maxPos) << std::endl;
+            std::cout << "PolishingSetTargetTorque(" << torque << ") rtn=" << robot.PolishingSetTargetTorque(torque) << std::endl;
+            std::cout << "PolishingSetWorkPieceWeight(" << weight << ") rtn=" << robot.PolishingSetWorkPieceWeight(weight) << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            PrintPolishingState10(&robot, "SHUNER");
+        }
+        robot.CloseRPC();
+        robot.Sleep(100);
+        return 0;
+    }
+
+FAIRINO Polishing Head Code Example
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c++
+    :linenos:
+
+    void PrintPolishingState10(FRRobot* robot ,const std::string& tag)
+    {
+        for (int i = 0; i < 10; ++i)
+        {
+            int polishType = 0, errorCode = 0, actualTorque = 0;
+            double actualPos = 0.0;
+            int rtn = robot->GetPolishingState(polishType, errorCode, actualTorque, actualPos);
+            std::cout << "[" << tag << "] GetPolishingState[" << i + 1
+                << "] rtn=" << rtn
+                << " type=" << polishType
+                << " err=" << errorCode
+                << " torque=" << actualTorque
+                << " pos=" << actualPos
+                << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    }
+
+    int TestFAIRINOPolishing()
+    {
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        std::cout << "========== FAIRINO(104) Polishing Test ==========" << std::endl;
+        std::cout << "SetPolishType(104) rtn=" << robot.SetPolishType(104) << std::endl;
+        int uploadRtn_FAIRINO = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+        std::cout << "OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" << uploadRtn_FAIRINO << std::endl;
+        int nameRtn_FAIRINO = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+        std::cout << "SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" << nameRtn_FAIRINO << std::endl;
+        int unloadRtn_FAIRINO = robot.UnloadCtrlOpenLUA(1);
+        std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_FAIRINO << std::endl;
+        int loadRtn_FAIRINO = robot.LoadCtrlOpenLUA(1);
+        std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_FAIRINO << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        std::cout << "PolishingDeviceEnable(1) rtn=" << robot.PolishingDeviceEnable(1) << std::endl;
+        std::cout << "PolishingClearError rtn=" << robot.PolishingClearError() << std::endl;
+        for (int i = 0; i < 5; ++i)
+        {
+            int mode = i % 3;
+            int velLmt = 50 + i * 10;
+            int minPos = i * 10;
+            int maxPos = i * 1000;
+            int torque = 5 + i * 5;
+            int weight = 1000 + i * 1000;
+            std::cout << "---- FAIRINO cycle " << (i + 1) << "/5 ----" << std::endl;
+            std::cout << "PolishingSetOperationMode(" << mode << ") rtn=" << robot.PolishingSetOperationMode(mode) << std::endl;
+            std::cout << "SetPolishVelLimit(" << velLmt << ") rtn=" << robot.SetPolishVelLimit(velLmt) << std::endl;
+            std::cout << "SetPolishPosLimit(" << minPos << "," << maxPos << ") rtn=" << robot.SetPolishPosLimit(minPos, maxPos) << std::endl;
+            std::cout << "PolishingSetTargetTorque(" << torque << ") rtn=" << robot.PolishingSetTargetTorque(torque) << std::endl;
+            std::cout << "PolishingSetWorkPieceWeight(" << weight << ") rtn=" << robot.PolishingSetWorkPieceWeight(weight) << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            PrintPolishingState10(&robot, "FAIRINO");
+        }
+        std::cout << "PolishingDeviceEnable(0) rtn=" << robot.PolishingDeviceEnable(0) << std::endl;
+        robot.CloseRPC();
+        robot.Sleep(100);
+        return 0;
+    }
+
+FAIRINO Polishing Linkage Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c++
+    :linenos:
+
+    int FRpolishtest()
+    {
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        std::cout << "========== FR Polish Test (Fairino 104) ==========" << std::endl;
+        std::cout << "SetPolishType(104) rtn=" << robot.SetPolishType(104) << std::endl;
+        int uploadRtn_FR = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+        std::cout << "OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" << uploadRtn_FR << std::endl;
+        int nameRtn_FR = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+        std::cout << "SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" << nameRtn_FR << std::endl;
+        int unloadRtn_FR = robot.UnloadCtrlOpenLUA(1);
+        std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_FR << std::endl;
+        int loadRtn_FR = robot.LoadCtrlOpenLUA(1);
+        std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_FR << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        std::cout << "PolishingSetOperationMode(2) rtn=" << robot.PolishingSetOperationMode(2) << std::endl;
+        std::cout << "PolishingDeviceEnable(1) rtn=" << robot.PolishingDeviceEnable(1) << std::endl;
+        std::cout << "PolishingClearError rtn=" << robot.PolishingClearError() << std::endl;
+        std::cout << "PolishingSetWorkPieceWeight(2000) rtn=" << robot.PolishingSetWorkPieceWeight(2000) << std::endl;
+        std::cout << "SetPolishPosLimit(0,30000) rtn=" << robot.SetPolishPosLimit(0, 30000) << std::endl;
+        std::cout << "SetPolishVelLimit(500) rtn=" << robot.SetPolishVelLimit(500) << std::endl;
+        ExaxisPos exaxisPos(0, 0, 0, 0);
+        DescPose offdese(0, 0, 0, 0, 0, 0);
+        JointPos startJoint(-148.746, -86.272, -108.480, -68.658, 89.742, 102.035);
+        DescPose startDesc(-467.351, -130.931, 387.750, 178.872, 6.499, 19.140);
+        std::cout << "MoveJ(start) rtn="
+            << robot.MoveJ(&startJoint, &startDesc, 0, 0, 100, 100, 100, &exaxisPos, -1, 0, &offdese)
+            << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        JointPos jointA(-146.636, -97.830, -111.163, -55.043, 89.964, 102.031);
+        DescPose descA(-502.134, -174.794, 292.532, 178.788, 5.840, 21.269);
+        JointPos jointB(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
+        DescPose descB(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
+        const int cycleCount = 1000;
+        int finishedCycles = 0;
+        std::thread motion([&]()
+            {
+                for (int i = 0; i < cycleCount; ++i)
+                {
+                    std::cout << "---- FR cycle " << (i + 1) << "/" << cycleCount << " ----" << std::endl;
+                    std::cout << "PolishingSetTargetTorque(50) rtn=" << robot.PolishingSetTargetTorque(50) << std::endl;
+                    std::cout << "MoveL(A) rtn="
+                        << robot.MoveL(&jointA, &descA, 0, 0, 100, 100, 100, -1, -1, &exaxisPos, 0, 0, &offdese, 100, 0, 0, 10)
+                        << std::endl;
+                    std::cout << "PolishingSetTargetTorque(100) rtn=" << robot.PolishingSetTargetTorque(100) << std::endl;
+                    std::cout << "MoveL(B) rtn="
+                        << robot.MoveL(&jointB, &descB, 0, 0, 100, 100, 100, -1, -1, &exaxisPos, 0, 0, &offdese, 100, 0, 0, 10)
+                        << std::endl;
+                    finishedCycles = i + 1;
+                }
+            });
+        int pType = 0;
+        int pErr = 0;
+        int pTorque = 0;
+        double pPos = 0.0;
+        while (motion.joinable())
+        {
+            int stRtn = robot.GetPolishingState(pType, pErr, pTorque, pPos);
+            std::cout << "[state] cycle=" << finishedCycles << "/" << cycleCount
+                << " rtn=" << stRtn
+                << " type=" << pType
+                << " err=" << pErr
+                << " torque=" << pTorque
+                << " pos=" << pPos << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        motion.join();
+        std::cout << "FRpolishtest finished: cycles=" << finishedCycles << "/" << cycleCount << std::endl;
+        std::cout << "PolishingDeviceEnable(0) rtn=" << robot.PolishingDeviceEnable(0) << std::endl;
+        robot.CloseRPC();
+        robot.Sleep(100);
+        return 0;
+    }

@@ -2642,3 +2642,393 @@ End Suction Cup Interface Code Example
         Console.WriteLine($"WaitAxleSuckerState: {rtn}");
 
     }    
+    
+Set Polishing Tool Enable State
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set the polishing tool enable state
+    * @param [in] state 0-not enabled; 1-enabled
+    * @return Error code
+    */
+    public int PolishingDeviceEnable(int state)
+
+Clear Polishing Tool Error
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Clear the polishing tool error
+    * @return Error code
+    */
+    public int PolishingClearError()    
+
+Reset Polishing Tool Torque Sensor
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Reset the polishing tool torque sensor
+    * @return Error code
+    */
+    public int PolishingTorqueSensorReset()
+
+Set Polishing Target Speed
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set the polishing target speed
+    * @param [in] vel Target speed value (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetTargetVelocity(int vel)
+
+Set Target Polishing Contact Force
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set the target polishing contact force
+    * @param [in] vel Target polishing contact force (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetTargetTorque(int vel)
+
+Set Polishing Target Extension Distance
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set the polishing target extension distance
+    * @param [in] pos Target position (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetTargetPosition(int pos)
+
+Set Polishing Head Control Mode
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set the polishing head control mode
+    * @param [in] mode Control mode (pass-through, the meaning of the value is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetOperationMode(int mode)
+
+Polishing Head Set Target Contact Force
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Polishing head set target contact force
+    * @param [in] value Target contact force (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetTargetTouchForce(int value)
+
+Polishing Head Set Transition Time from Contact Force to Set Force
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Polishing head set the transition time from contact force to set force
+    * @param [in] value Time (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetTargetTouchTime(int value)    
+
+Polishing Head Set Workpiece Weight
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Polishing head set workpiece weight
+    * @param [in] value Workpiece weight (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int PolishingSetWorkPieceWeight(int value)
+
+Set Current Polishing Head Type
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Set the current polishing head type
+    * @param [in] polishType Polishing head type 101-Saiweide; 102-Daru DFC; 103-SUHNER EFC; 104-FAIRINO EFC-200
+    * @return Error code
+    */
+    public int SetPolishType(int polishType)
+
+Polishing Head Set Position Limit
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Polishing head set position limit
+    * @param [in] minPos Minimum position limit (pass-through, the unit is determined by the polishing head)
+    * @param [in] maxPos Maximum position limit (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int SetPolishPosLimit(int minPos, int maxPos)    
+
+Polishing Head Set Speed Limit
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Polishing head set speed limit
+    * @param [in] velLmt Speed limit (pass-through, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int SetPolishVelLimit(int velLmt)
+
+Get Polishing Head Real-time Status Feedback
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Get the polishing head real-time status feedback
+    * @param [out] polishType Currently effective type 101-Saiweide 102-Daru DFC 103-SUHNER EFC 104-FAIRINO EFC-200
+    * @param [out] errorCode Polishing head error code 0-no error, other-polishing head error code
+    * @param [out] actualTorque Currently fed back polishing torque (int16, the unit is determined by the polishing head)
+    * @param [out] actualPos Currently fed back polishing position (double, the unit is determined by the polishing head)
+    * @return Error code
+    */
+    public int GetPolishingState(ref int polishType, ref int errorCode, ref int actualTorque, ref double actualPos)
+
+Saiweide Polishing Head Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:
+
+    public void TestSWDPolishing()
+    {
+        Console.WriteLine("========== SWD(101) Polishing Test ==========");
+        Console.WriteLine($"SetPolishType(101) rtn={robot.SetPolishType(101)}");
+        int uploadRtn_SWD = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SWDPOLISH.lua");
+        Console.WriteLine($"OpenLuaUpload(CtrlDev_SWDPOLISH.lua) rtn={uploadRtn_SWD}");
+        int nameRtn_SWD = robot.SetCtrlOpenLUAName(1, "CtrlDev_SWDPOLISH.lua");
+        Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_SWDPOLISH.lua) rtn={nameRtn_SWD}");
+        int unloadRtn_SWD = robot.UnloadCtrlOpenLUA(1);
+        Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_SWD}");
+        int loadRtn_SWD = robot.LoadCtrlOpenLUA(1);
+        Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_SWD}");
+        robot.Sleep(2000);
+        Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
+        Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
+        Console.WriteLine($"PolishingTorqueSensorReset rtn={robot.PolishingTorqueSensorReset()}");
+
+        for (int i = 0; i < 10; i++)
+        {
+            int vel = 20 + i * 10;
+            int torque = 5 + i * 5;
+            int pos = 1 + i * 1;
+            int mode = i % 3;
+            int touchForce = 5 + i * 5;
+            int touchTime = 100 + i * 100;
+            int weight = 1000 + i * 1000;
+
+            Console.WriteLine($"---- SWD cycle {i + 1}/10 ----");
+            Console.WriteLine($"PolishingSetTargetVelocity({vel}) rtn={robot.PolishingSetTargetVelocity(vel)}");
+            Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
+            Console.WriteLine($"PolishingSetTargetPosition({pos}) rtn={robot.PolishingSetTargetPosition(pos)}");
+            Console.WriteLine($"PolishingSetOperationMode({mode}) rtn={robot.PolishingSetOperationMode(mode)}");
+            Console.WriteLine($"PolishingSetTargetTouchForce({touchForce}) rtn={robot.PolishingSetTargetTouchForce(touchForce)}");
+            Console.WriteLine($"PolishingSetTargetTouchTime({touchTime}) rtn={robot.PolishingSetTargetTouchTime(touchTime)}");
+            Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
+            Thread.Sleep(1000);
+            PrintPolishingState10("SWD");
+        }
+
+        Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
+    }
+
+SUHNER Polishing Head Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c#
+    :linenos:
+
+    public void TestSUHNERPolishing()
+    {
+        Console.WriteLine("========== SHUNER(103) Polishing Test ==========");
+        Console.WriteLine($"SetPolishType(103) rtn={robot.SetPolishType(103)}");
+        int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SUHNERPOLISH.lua");
+        Console.WriteLine($"OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn={uploadRtn_SHUNER}");
+        int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SUHNERPOLISH.lua");
+        Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn={nameRtn_SHUNER}");
+        int unloadRtn_SHUNER = robot.UnloadCtrlOpenLUA(1);
+        Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_SHUNER}");
+        int loadRtn_SHUNER = robot.LoadCtrlOpenLUA(1);
+        Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_SHUNER}");
+        robot.Sleep(2000);
+        for (int i = 0; i < 10; i++)
+        {
+            int minPos = -50 - i * 10;
+            int maxPos = 50 + i * 10;
+            int torque = 5 + i * 5;
+            int weight = 1000 + i * 1000;
+
+            Console.WriteLine($"---- SHUNER cycle {i + 1}/10 ----");
+            Console.WriteLine($"SetPolishPosLimit({minPos},{maxPos}) rtn={robot.SetPolishPosLimit(minPos, maxPos)}");
+            Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
+            Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
+            Thread.Sleep(1000);
+            PrintPolishingState10("SHUNER");
+        }
+    }
+
+FAIRINO Polishing Head Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c#
+    :linenos:
+
+    public void TestFAIRINOPolishing()
+    {
+        Console.WriteLine("========== FAIRINO(104) Polishing Test ==========");
+        Console.WriteLine($"SetPolishType(104) rtn={robot.SetPolishType(104)}");
+        int uploadRtn_FAIRINO = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+        Console.WriteLine($"OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn={uploadRtn_FAIRINO}");
+        int nameRtn_FAIRINO = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+        Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn={nameRtn_FAIRINO}");
+        int unloadRtn_FAIRINO = robot.UnloadCtrlOpenLUA(1);
+        Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_FAIRINO}");
+        int loadRtn_FAIRINO = robot.LoadCtrlOpenLUA(1);
+        Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_FAIRINO}");
+        robot.Sleep(2000);
+        Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
+        Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
+
+        for (int i = 0; i < 5; i++)
+        {
+            int mode = i % 3;
+            int velLmt = 50 + i * 10;
+            int minPos = i * 10;
+            int maxPos = i * 1000;
+            int torque = 5 + i * 5;
+            int weight = 1000 + i * 1000;
+
+            Console.WriteLine($"---- FAIRINO cycle {i + 1}/5 ----");
+            Console.WriteLine($"PolishingSetOperationMode({mode}) rtn={robot.PolishingSetOperationMode(mode)}");
+            Console.WriteLine($"SetPolishVelLimit({velLmt}) rtn={robot.SetPolishVelLimit(velLmt)}");
+            Console.WriteLine($"SetPolishPosLimit({minPos},{maxPos}) rtn={robot.SetPolishPosLimit(minPos, maxPos)}");
+            Console.WriteLine($"PolishingSetTargetTorque({torque}) rtn={robot.PolishingSetTargetTorque(torque)}");
+            Console.WriteLine($"PolishingSetWorkPieceWeight({weight}) rtn={robot.PolishingSetWorkPieceWeight(weight)}");
+            Thread.Sleep(1000);
+            PrintPolishingState10("FAIRINO");
+        }
+
+        Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
+    }
+
+FAIRINO Polishing Linkage Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: c#
+    :linenos:
+
+    public void FRpolishtest()
+    {
+        Console.WriteLine("========== FR Polish Test (Fairino 104) ==========");
+        Console.WriteLine($"SetPolishType(104) rtn={robot.SetPolishType(104)}");
+        int uploadRtn_FR = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+        Console.WriteLine($"OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn={uploadRtn_FR}");
+        int nameRtn_FR = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+        Console.WriteLine($"SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn={nameRtn_FR}");
+        int unloadRtn_FR = robot.UnloadCtrlOpenLUA(1);
+        Console.WriteLine($"UnloadCtrlOpenLUA(1) rtn={unloadRtn_FR}");
+        int loadRtn_FR = robot.LoadCtrlOpenLUA(1);
+        Console.WriteLine($"LoadCtrlOpenLUA(1) rtn={loadRtn_FR}");
+
+        robot.Sleep(2000);
+
+        Console.WriteLine($"PolishingSetOperationMode(2) rtn={robot.PolishingSetOperationMode(2)}");
+        Console.WriteLine($"PolishingDeviceEnable(1) rtn={robot.PolishingDeviceEnable(1)}");
+        Console.WriteLine($"PolishingClearError rtn={robot.PolishingClearError()}");
+        Console.WriteLine($"PolishingSetWorkPieceWeight(2000) rtn={robot.PolishingSetWorkPieceWeight(2000)}");
+        Console.WriteLine($"SetPolishPosLimit(0,30000) rtn={robot.SetPolishPosLimit(0, 30000)}");
+        Console.WriteLine($"SetPolishVelLimit(500) rtn={robot.SetPolishVelLimit(500)}");
+
+        ExaxisPos exaxisPos = new ExaxisPos(0, 0, 0, 0);
+        DescPose offdese = new DescPose(0, 0, 0, 0, 0, 0);
+
+        JointPos startJoint = new JointPos(-148.746, -86.272, -108.480, -68.658, 89.742, 102.035);
+        DescPose startDesc = new DescPose(-467.351, -130.931, 387.750, 178.872, 6.499, 19.140);
+        Console.WriteLine($"MoveJ(start) rtn={robot.MoveJ(startJoint, startDesc, 0, 0, 100, 100, 100, exaxisPos, -1, 0, offdese)}");
+        Thread.Sleep(1000);
+
+        JointPos jointA = new JointPos(-146.636, -97.830, -111.163, -55.043, 89.964, 102.031);
+        DescPose descA = new DescPose(-502.134, -174.794, 292.532, 178.788, 5.840, 21.269);
+        JointPos jointB = new JointPos(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
+        DescPose descB = new DescPose(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
+
+        const int cycleCount = 50000;          // Number of running cycles, adjust according to the required test duration
+        int finishedCycles = 0;
+
+        // The motion is executed in a background thread, and the main thread prints the status feedback synchronously
+        Thread motion = new Thread(() =>
+        {
+            for (int i = 0; i < cycleCount; i++)
+            {
+                Console.WriteLine($"---- FR cycle {i + 1}/{cycleCount} ----");
+
+                Console.WriteLine($"PolishingSetTargetTorque(50) rtn={robot.PolishingSetTargetTorque(50)}");
+                Console.WriteLine($"MoveL(A) rtn={robot.MoveL(jointA, descA, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
+
+                Console.WriteLine($"PolishingSetTargetTorque(100) rtn={robot.PolishingSetTargetTorque(100)}");
+                Console.WriteLine($"MoveL(B) rtn={robot.MoveL(jointB, descB, 0, 0, 100, 100, 100, -1, -1, exaxisPos, 0, 0, offdese, 100, 0, 0, 10)}");
+
+                finishedCycles = i + 1;
+            }
+        });
+        motion.IsBackground = true;
+        motion.Start();
+
+        int pType = 0;
+        int pErr = 0;
+        int pTorque = 0;
+        double pPos = 0.0;
+
+        // The main thread calls GetPolishingState once every 500 ms and prints it until the motion loop ends
+        while (motion.IsAlive)
+        {
+            int stRtn = robot.GetPolishingState(ref pType, ref pErr, ref pTorque, ref pPos);
+            Console.WriteLine($"[state] cycle={finishedCycles}/{cycleCount} rtn={stRtn} type={pType} err={pErr} torque={pTorque} pos={pPos:F3}");
+            Thread.Sleep(500);
+        }
+        motion.Join();
+
+        Console.WriteLine($"FRpolishtest finished: cycles={finishedCycles}/{cycleCount}");
+
+        Console.WriteLine($"PolishingDeviceEnable(0) rtn={robot.PolishingDeviceEnable(0)}");
+    }

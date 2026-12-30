@@ -1,3 +1,47 @@
+Version V4.0.3
+-----------------
+
+Date: 2026-12-29
+
+- **Optimized Power-on DO Output Logic**: 
+    Path: Initial Settings -> Basic -> I/O.
+
+    Description: 1. Optimize DO output logic; 2. Works with adapted firmware;
+
+- **Added WebApp Support for Dynamic Welding Current and Voltage Adjustment**: 
+    Path: Initial Settings -> Peripherals -> Welder.
+
+    Description: Manually modify welding current and voltage parameters in real time;
+
+- **Added Segment Welding Support for Circular Arc Paths**: 
+    Path: Teach Program -> Program Programming.
+
+    Description: Segment welding capability extended from straight-line paths to circular arc paths;
+
+- **Added Laser Seam Tracking Linear Weaving Function**: 
+    Path: Teach Program -> Program Programming.
+
+    Description: Supports synchronous operation of real-time linear laser tracking and linear weaving;
+
+- **Added Azimuth and Tilt Angle Configuration for Circular Arc Weaving**: 
+    Path: Teach Program -> Program Programming.
+
+    Description: Under circular arc paths, triangular wave and sine wave weaving types support setting azimuth and tilt angle parameters;
+
+- **Added Open FR Robot Grinding Peripheral SDK Function Interfaces**: 
+
+    Description: Added grinding peripheral SDK function interfaces;
+
+- **Added Loading/Unloading Cap Software Plugin Package v1.3.0**: 
+    Path: Auxiliary Application -> tendingCap Plugin.
+
+    Description: 1. Matrix movement commands now support single row/column mode and offset setting; 2. Added robot 3D Virtual Interface function; 3. Added camera vision offset correction function;
+
+- **Added Support for Three-Position Enabling Button Box**: 
+    Path: Initial Settings -> Safety.
+
+    Description: The new button box features a three-position enabling button, start/stop button, point recording button, drag button, IP reset button and manual/auto switch button;
+
 Version V4.0.2
 -----------------
 

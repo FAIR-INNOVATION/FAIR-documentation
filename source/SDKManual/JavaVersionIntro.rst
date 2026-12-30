@@ -13,6 +13,15 @@ Version Update Description
      - **Date**
      - **Update Description**
 
+   * - V4.0.3
+     - 2026-12-28
+     - | 1. Updated the status feedback period parameter range of the interfaces for configuring robot status feedback and setting the CNDE status feedback period to 4-1000;
+       | 2. Added polishing peripheral interfaces PolishingDeviceEnable(), PolishingClearError(), PolishingTorqueSensorReset(), PolishingSetTargetVelocity(), PolishingSetTargetTorque(), PolishingSetTargetPosition(), PolishingSetOperationMode(), PolishingSetTargetTouchForce(), PolishingSetTargetTouchTime(), PolishingSetWorkPieceWeight(), SetPolishType(), SetPolishPosLimit(), SetPolishVelLimit(), GetPolishingState();
+       | 3. Added code examples for Saiweide, SUHNER, and FAIRINO polishing heads;
+       | 4. Fixed the wrong format validation error code judgment when OpenLuaUpload() uploads the open protocol Lua file; interface parameters and protocol remain unchanged;
+       | 5. Fixed the data tearing issue caused by status cache object sharing in the GetRobotRealTimeState() real-time status feedback interface; the interface now returns a complete status snapshot of the same frame, avoiding the case where the first half of the frame is new and the second half is old; interface parameters and protocol remain unchanged;
+       | 6. Added a test code example TestWeaveRotAngle() for the weave direction azimuth and side tilt angle;
+
    * - V4.0.2
      - 2026-11-27
      - | 1. Added GetDHCompenMode() interface for obtaining the robot DH compensation model;

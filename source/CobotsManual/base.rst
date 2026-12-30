@@ -191,81 +191,102 @@ Before taking measurements, make sure the load is installed and then select the 
 
 .. centered:: Figure 6.3-2 Load Identification Joint Setup
 
-Click "Load Identification Start" to test. In case of emergency, please stop the movement in time.
+Load identification posture function
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Overview
+*******************************************
+
+For the load identification function of FR robots, the identification posture prompt function is added, allowing the robot to perform load identification according to the recommended identification posture, thereby obtaining more accurate identification results.
+
+.. note:: Note: The recommended identification posture is effective only for FR3, FR5, FR10, FR16, FR20, and FR30.
+
+Operation Procedure
+*************************************************************************************
+
+**Step1**: Click "Initial Setup" -> "Basic" -> "Load" -> "End", and click the second item "Identification Motion".
 
 .. image:: base/018.png
-   :width: 4in
+   :width: 6in
    :align: center
 
-.. centered:: Figure 6.3-3 load identification start
+.. centered:: Figure 6.3-3 Load Identification Entry
 
-After the exercise is over, click the "Get Identification Result" button to obtain the calculated tool data and display it on the page. If you want to apply it to the load data, click Apply.
+**Step2**: After entering the identification interface, ensure that the robot is in automatic mode and in no-load state before starting identification. It is recommended to set the global speed to 10% or below. Set the identification posture according to the recommended posture; you can select the J1 joint angle according to the actual workspace, and finally ensure that the end flange is horizontal and facing downward.
 
 .. image:: base/019.png
    :width: 4in
    :align: center
 
-.. centered:: Figure 6.3-4 Load Identification Results
+.. centered:: Figure 6.3-4 Load Identification Motion Interface
 
-Joint
---------------
+**Step3**: Click the "Record" button under "Record Initial Position". After recording is completed, click the "Run" button under "No-load Identification". After completion, install the load to be identified and ensure that the robot remains at the initial position. Click the "Run" button under "Full-load Identification"; after running is completed, click the "Run" button under "Get Identification Result". After completion, the Apply button appears as shown in the figure below, where you can choose to apply or cancel applying the identification result.
 
-Soft limit
-~~~~~~~~~~~
-
-Under the menu bar of "Initial" -> "Base" -> "Joint", click "Soft limit" to enter the soft limit interface.
-
-There may be other equipment in the robot's stroke, and the limit angle can softly limit the robot so that the robot's movement does not exceed a certain coordinate value and prevent the robot from colliding. Triggering the soft limit to stop the robot is automatically triggered by the robot, and there is no stopping distance.
-
-Administrators can use the default values or enter angle values. Input the angle value to limit the positive and negative angles of the robot joints respectively. When the input value exceeds the robot joint soft limit angle value listed in the robot basic parameter table in 2.1-Basic Parameters, the limit angle will be adjusted to the maximum value that can be set. When the robot reports that the command exceeds the limit, it needs to enter the drag mode and drag the robot joints to within the limit angle. The interface is shown in figure below.
-
-.. image:: base/020.png
+.. image:: base/124.png
    :width: 4in
    :align: center
 
-.. centered:: Figure 6.4-1 Schematic diagram of robot limit
+.. centered:: Figure 6.3-5 Load Identification Completion Interface
 
-Joint Soft Limit Protection
-+++++++++++++++++++++++++++++++++++
+.. Joint
+.. --------------
 
-Overview
-************************
+.. Soft limit
+.. ~~~~~~~~~~~
 
-The Joint Soft Limit Protection function is an active safety mechanism that dynamically restricts operators from exceeding the set soft limit range during drag teaching by real-time monitoring of the robotic arm's joint motion status. This feature ensures soft limits remain effective during drag teaching, thereby enhancing human-robot collaboration safety.
+.. Under the menu bar of "Initial" -> "Base" -> "Joint", click "Soft limit" to enter the soft limit interface.
 
-Joint Soft Limit Protection
-********************************
+.. There may be other equipment in the robot's stroke, and the limit angle can softly limit the robot so that the robot's movement does not exceed a certain coordinate value and prevent the robot from colliding. Triggering the soft limit to stop the robot is automatically triggered by the robot, and there is no stopping distance.
 
-The Joint Soft Limit Protection function requires matching software package and firmware versions for optimal performance.
+.. Administrators can use the default values or enter angle values. Input the angle value to limit the positive and negative angles of the robot joints respectively. When the input value exceeds the robot joint soft limit angle value listed in the robot basic parameter table in 2.1-Basic Parameters, the limit angle will be adjusted to the maximum value that can be set. When the robot reports that the command exceeds the limit, it needs to enter the drag mode and drag the robot joints to within the limit angle. The interface is shown in figure below.
 
-Soft Limit Configuration and Function Control
-""""""""""""""""""""""""""""""""""""""""""""""""""""
+.. .. image:: base/020.png
+..    :width: 4in
+..    :align: center
 
-**Step1**: Log in to the web interface, navigate to "Initial Setup"->"Basic"->"Joints"->"Soft Limits" to access the robot soft limit configuration module.
+.. .. centered:: Figure 6.4-1 Schematic diagram of robot limit
 
-.. image:: base/056.png
-   :width: 4in
-   :align: center
+.. Joint Soft Limit Protection
+.. +++++++++++++++++++++++++++++++++++
 
-.. centered:: Figure 6.4‑1-2 Robot Soft Limit Configuration Module
+.. Overview
+.. ************************
 
-**Step2**: Set appropriate soft limits for each joint based on the robot's actual working range. Verify whether each joint's current angular position is within the preset soft limit range. If yes, click "Apply" to implement the preset soft limits; if not, move each joint within the preset range first. Otherwise, an out-of-limit error will appear when clicking "Apply", as shown below. In this case, perform single-axis jogging or dragging toward the valid range to clear the error.
+.. The Joint Soft Limit Protection function is an active safety mechanism that dynamically restricts operators from exceeding the set soft limit range during drag teaching by real-time monitoring of the robotic arm's joint motion status. This feature ensures soft limits remain effective during drag teaching, thereby enhancing human-robot collaboration safety.
 
-.. image:: base/057.png
-   :width: 6in
-   :align: center
+.. Joint Soft Limit Protection
+.. ********************************
 
-.. centered:: Figure 6.4‑1-3 Error Display When Joint Angles Exceed Soft Limit Range
+.. The Joint Soft Limit Protection function requires matching software package and firmware versions for optimal performance.
 
-**Step3**: After successful soft limit configuration, toggle the "Joint Soft Limit Protection" slider to activate this function (see Figure below). During drag teaching, the set soft limits will take effect, and resistance will be felt when approaching the limits.
+.. Soft Limit Configuration and Function Control
+.. """"""""""""""""""""""""""""""""""""""""""""""""""""
 
-.. image:: base/058.png
-   :width: 4in
-   :align: center
+.. **Step1**: Log in to the web interface, navigate to "Initial Setup"->"Basic"->"Joints"->"Soft Limits" to access the robot soft limit configuration module.
 
-.. centered:: Figure 6.4‑1-4 Enabling Joint Soft Limit Protection
+.. .. image:: base/056.png
+..    :width: 4in
+..    :align: center
 
-**Step4**: To disable Joint Soft Limit Protection, simply toggle the "Joint Soft Limit Protection" slider.
+.. .. centered:: Figure 6.4‑1-2 Robot Soft Limit Configuration Module
+
+.. **Step2**: Set appropriate soft limits for each joint based on the robot's actual working range. Verify whether each joint's current angular position is within the preset soft limit range. If yes, click "Apply" to implement the preset soft limits; if not, move each joint within the preset range first. Otherwise, an out-of-limit error will appear when clicking "Apply", as shown below. In this case, perform single-axis jogging or dragging toward the valid range to clear the error.
+
+.. .. image:: base/057.png
+..    :width: 6in
+..    :align: center
+
+.. .. centered:: Figure 6.4‑1-3 Error Display When Joint Angles Exceed Soft Limit Range
+
+.. **Step3**: After successful soft limit configuration, toggle the "Joint Soft Limit Protection" slider to activate this function (see Figure below). During drag teaching, the set soft limits will take effect, and resistance will be felt when approaching the limits.
+
+.. .. image:: base/058.png
+..    :width: 4in
+..    :align: center
+
+.. .. centered:: Figure 6.4‑1-4 Enabling Joint Soft Limit Protection
+
+.. **Step4**: To disable Joint Soft Limit Protection, simply toggle the "Joint Soft Limit Protection" slider.
 
 Collision level
 ~~~~~~~~~~~~~~~~~~
@@ -1023,6 +1044,13 @@ Overview
 +++++++++++
 During the entire process from the control box power-on to the robot enabling, DO can be configured to the required output state according to the specific usage scenario, which is more flexible and convenient to use.
 
+Environment Configuration
+++++++++++++++++++++++++++++++++++++++++++++++++
+
+- Narrow-voltage control box firmware version: FR_CTRL_PRIMCU_FV201014_MAIN_U4_T01
+- Wide-voltage control box firmware version: FR_CTRL_WIDEV_PRIMCU_FV202024_MAIN
+- Robot software version: V4.0.3 and above
+
 Operation steps
 ++++++++++++++++++
 
@@ -1033,6 +1061,33 @@ Enter Initial Settings->Basics->I/O Settings->DO interface, and configure the co
    :align: center
 
 .. centered:: Figure 6.5‑6 Control box DO output configuration during power-on
+
+Wiring Methods and Output Description
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+a) Wide-voltage control box
+
+  DO - high level during power-on:
+
+  1) 24V-load-DO wiring: the load does not work during power-on;
+  2) 0V-load-DO wiring: the load works during power-on;
+   
+  DO - low level during power-on:
+
+  1) 24V-load-DO wiring: the load works during power-on;
+  2) 0V-load-DO wiring: the load does not work during power-on;
+
+b) Narrow-voltage control box
+
+  DO - high level during power-on:
+
+  1) 24V-load-DO wiring: the load does not work during power-on;
+  2) 0V-load-DO wiring: the load does not work during power-on;
+   
+  DO - low level during power-on:
+
+  1) 24V-load-DO wiring: the load works during power-on;
+  2) 0V-load-DO wiring: the load does not work during power-on;
 
 Alias
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -359,16 +359,20 @@ Important Notes
    * - v3.6.5 - v3.6.8
      - v3.6.9
 
-   * - v3.6.9 - v3.7.4
+   * - v3.6.9-v3.7.4
      - v3.7.5
 
    * - v3.7.5
      - v3.7.6
 
+   * - v3.7.6-v3.8.4
+     - v3.8.5
+     
    * - ≥ v3.7.6
      - No restrictions
 
-3. **Cache Clearance**: After each upgrade (especially for cross-version upgrades), it is recommended to clear the browser cache to ensure normal system operation.
+3. If an integrity check failure, md5 check failure, or version check failure occurs during the upgrade, please check whether the software upgrade package was downloaded completely and whether the version is correct.
+4. If the page is inaccessible after the upgrade, please clear the browser cache, restart the browser, and try again.
 
 Operation Steps
 *****************************
@@ -398,7 +402,8 @@ Operation Steps
 
 .. centered:: Figure 15.3-3 Software Upgrade Successful
 
-5. After restarting the control box, the upgrade is complete. Confirm the version information in "About".
+5. Restart the control box, clear the browser cache and restart the browser to ensure normal system operation.
+6. After startup, confirm the version information in "About".
 
 **Firmware Upgrade**: After the robot enters BOOT mode, upload the upgrade compressed package, select the required slave stations (control box slave station, body drive slave stations 1~6, end effector slave station) to perform the upgrade operation, and display the upgrade status.
 

@@ -173,6 +173,77 @@ Set the swing parameter
     */
     public int WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle = 0, double weavePendulumLength = 0, double weavePendulumAngle = 0)
 
+Weave Direction Azimuth and Side Tilt Angle Test Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    public int TestWeaveRotAngle()
+    {
+        int rtn = 0;
+
+        // Weave parameter 0: planar triangular wave
+        rtn = robot.WeaveSetPara(0, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 0.000000, 0.000000, 0.000000, 0.000000);
+        Console.WriteLine($"WeaveSetPara(0) rtn is {rtn}");
+
+        // Weave parameter 1: vertical triangular wave
+        rtn = robot.WeaveSetPara(1, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 30.000000, 30.000000, 0.000000, 0.000000);
+        Console.WriteLine($"WeaveSetPara(1) rtn is {rtn}");
+
+        JointPos j1 = new JointPos(-90.290, -102.484, 112.203, -99.719, -90.000, -0.290);
+        JointPos j2 = new JointPos(-79.122, -84.761, 95.701, -100.939, -90.000, 10.878);
+        JointPos j3 = new JointPos(-101.771, -90.013, 101.215, -101.202, -90.000, -11.771);
+        DescPose desc_pos1 = new DescPose(-100.002, 400.001, 300.004, -180.000, 0.000, 0.000);
+        DescPose desc_pos2 = new DescPose(-199.977, 499.972, 299.998, 179.999, 0.000, 0.000);
+        DescPose desc_pos3 = new DescPose(-0.026, 499.977, 300.000, -180.000, 0.000, -0.000);
+        DescPose offset_pos = new DescPose(0, 0, 0, 0, 0, 0);
+        ExaxisPos epos = new ExaxisPos(0, 0, 0, 0);
+
+        int tool = 1;
+        int user = 0;
+        float vel = 100.0f;
+        float acc = 100.0f;
+        float ovl = 20.0f;
+        float oacc = 100.0f;
+        float blendT = -1.0f;
+        float blendR = -1.0f;
+        byte flag = 0;
+        int velAccMode = 0;
+
+        robot.SetSpeed(10);
+
+        rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+        Console.WriteLine($"movej errcode:{rtn}");
+
+        rtn = robot.WeaveStart(0);
+        Console.WriteLine($"WeaveStart(0) rtn is {rtn}");
+
+        rtn = robot.MoveC(j2, desc_pos2, tool, user, vel, acc, epos, flag, offset_pos,
+                        j3, desc_pos3, tool, user, vel, acc, epos, flag, offset_pos,
+                        ovl, blendR, oacc, velAccMode);
+        Console.WriteLine($"movec errcode:{rtn}");
+
+        rtn = robot.WeaveEnd(0);
+        Console.WriteLine($"WeaveEnd(0) rtn is {rtn}");
+
+        rtn = robot.MoveJ(j1, desc_pos1, tool, user, vel, acc, ovl, epos, blendT, flag, offset_pos);
+        Console.WriteLine($"movej errcode:{rtn}");
+
+        rtn = robot.WeaveStart(1);
+        Console.WriteLine($"WeaveStart(1) rtn is {rtn}");
+
+        rtn = robot.MoveC(j2, desc_pos2, tool, user, vel, acc, epos, flag, offset_pos,
+                        j3, desc_pos3, tool, user, vel, acc, epos, flag, offset_pos,
+                        ovl, blendR, oacc, velAccMode);
+        Console.WriteLine($"movec errcode:{rtn}");
+
+        rtn = robot.WeaveEnd(1);
+        Console.WriteLine($"WeaveEnd(1) rtn is {rtn}");
+
+        return 0;
+    }
+
 Sample code for setting welding parameters
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. versionadded:: C#SDK-V3.9.8

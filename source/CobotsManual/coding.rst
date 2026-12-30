@@ -750,6 +750,42 @@ The ARC command allows you to select the motion speed mode as either "Percentage
 
 .. centered:: Figure 9.5-4-2 Input Actual Physical Speed
 
+Circular arc segment welding function
+*******************************************************************************************
+
+Overview
+"""""""""""""""""""""""""""""""""""""""
+
+The circular arc segment welding function refers to an automated welding process in which, on a circular arc motion trajectory, the welding segments and non-welding segments are executed alternately at a preset rhythm by adjusting the segment welding parameters.
+
+Operation Procedure
+""""""""""""""""""""""""""""""""""""""""""
+
+**Step1**: Teach the points of the circular arc trajectory. Users can name the three trajectory points on the circular arc according to actual requirements. In this manual, the three points on the circular arc are named P1, P2 and P3 respectively for explanation.
+
+**Step2**: Click "Teach Program" -> "Program Programming" -> "Segment" instruction to set the circular arc segment welding parameters. You can refer to the following settings:
+
+(1) Select "ARC" as the motion mode, "P1" as the start point, "P2" as the middle point, and "P3" as the end point;
+(2) The segment welding mode can be selected as "No change in posture" or "Changing posture". "No change in posture" means that the robot always keeps the same posture as the start point of the circular arc during the motion; "Changing posture" means that the posture changes with the position on the circular arc during the motion;
+(3) Set "Debugging Speed" according to the actual working conditions. "Execution Length" refers to the arc length of the welding segment, which is set to 80 in this manual; "Non-execution Length" refers to the arc length of the non-welding segment, which is set to 50 in this manual;
+(4) The "Functional Mode" can be selected as "First Segment Executes Function" or "First Segment Does Not Execute Function". "First Segment Executes Function" means that the welding segment trajectory is executed first, and then the non-welding segment trajectory; "First Segment Does Not Execute Function" means that the non-welding segment trajectory is executed first, and then the welding segment trajectory;
+(5) The "Swing Selection" can be selected as "No Swing in Execution Segment" or "Swing in Execution Segment". "No Swing in Execution Segment" means that no swing is performed when executing the welding segment trajectory; "Swing in Execution Segment" means that swing is performed when executing the welding segment trajectory; the swing process number defaults to process "0". If you want to switch the process number, you need to modify it in the program by yourself;
+(6) The "Rounding Rule" can be set to three types: "No Rounding", "Cyclic Rounding" and "Single-segment Rounding". "No Rounding" means that the robot performs welding motion for 80 mm and circular arc motion for 50 mm alternately. If, after executing the 80 mm welding segment, the remaining distance of the circular arc is less than the non-welding segment distance (for example, 10 mm remains), a 90 mm welding segment will be executed at the end; if, after executing the 50 mm non-welding segment, the remaining distance of the circular arc is less than the welding segment distance (for example, 10 mm remains), a 60 mm non-welding segment will be executed at the end. "Cyclic Rounding" means that the robot performs welding motion for 80 mm and circular arc motion for 50 mm alternately; if the remaining total distance is less than the sum of the welding segment and the non-welding segment (130 mm in this manual), the robot will stop moving (that is, it will not reach the taught circular arc end point). "Single-segment Rounding" means that the robot performs welding motion for 80 mm and circular arc motion for 50 mm alternately; if, after executing the 80 mm welding segment, the remaining distance of the circular arc is less than the non-welding segment distance (for example, 10 mm remains), the robot will stop moving (that is, it will not reach the taught circular arc end point); if, after executing the 50 mm non-welding segment, the remaining distance of the circular arc is less than the welding segment distance (for example, 10 mm remains), the robot will stop moving (that is, it will not reach the taught circular arc end point).
+
+.. image:: coding/654.png
+   :width: 5in
+   :align: center
+
+.. centered:: Figure 9.5-4-3 Circular arc segment welding parameters
+
+**Step3**: Different modes and parameters selected in Step 2 will finally generate different LUA programs. The LUA program for changing posture, swing, first segment executing function and cyclic rounding is shown in the figure below. In the program, the default parameters of the arc start instruction (ARCStart) and the arc end instruction (ARCEnd) are controller I/O, process "0" and maximum teaching wait of 1000 ms; the default parameters of the start swing instruction (WeaveStart) and the stop swing instruction (WeaveEnd) are swing process 0. If they do not match the actual application, the user needs to change them in the program.
+
+.. image:: coding/655.png
+   :width: 5in
+   :align: center
+
+.. centered:: Figure 9.5-4-4 Circular arc segment welding lua program
+
 Circle command
 ++++++++++++++++
 
@@ -6691,6 +6727,114 @@ The following example demonstrates the swing tilt angle function using Lin motio
    :align: center
 
 .. centered:: Figure 9.28-7 Example LUA Swing Motion Program
+
+Added azimuth and tilt angle functions for circular arc path swing
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Overview
+**********************************************
+
+For swing conditions on circular arc paths, the azimuth and tilt angle adjustment functions are added, allowing the robot to flexibly adjust the swing posture according to actual operation requirements, so as to better adapt to various complex working conditions. Note: The azimuth and tilt angle adjustment functions are effective only for the triangle wave swing type and sine wave swing type.
+
+Operation Procedure
+**********************************************
+
+**Step1**: Click "Teach Program" - "Program Programming" - "Weave" instruction, and set the swing parameters as well as the azimuth and tilt angle parameters according to actual requirements.
+   
+.. image:: coding/646.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-8 Swing Parameter Settings
+
+**Step2**: Click "Teach Program" - "Program Programming" - "Weave" instruction, click "Weave Start" and "Weave End" in sequence, and click the "Add" button to complete the weave instruction settings, then click "Apply" to add the weave instruction to the lua program.
+   
+.. image:: coding/647.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-9 Weave Instruction Settings
+
+**Step3**: Manually adjust the instruction order. The lua program for circular arc path swing is shown in the figure below; run the program to implement circular arc + azimuth/tilt angle swing.
+   
+.. image:: coding/648.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-10 Circular arc swing lua program
+
+Laser tracking trajectory superimposed swing function
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Overview
+**********************************************
+
+The laser tracking trajectory superimposed swing function superimposes a specified form of swing motion on the basis of the robot's original laser tracking trajectory, so that the robot completes the swing while moving along the laser tracking trajectory.
+
+The swing forms supported by this function include: triangular wave, sine wave, vertical L-shaped triangular wave, vertical L-shaped sine wave, vertical welding triangular wave, clockwise circular wave, and counterclockwise circular wave.
+
+Operation Procedure
+**********************************************
+
+**Step1**: Configure the line laser sensor peripheral through WebApp. For the specific operation steps of this function, refer to the user manual in the corresponding chapter.
+
+.. note:: Note: When the laser tracking trajectory swings, the fluctuation of the data collected by the line laser sensor will increase. On the WebApp main interface, click "Initial Setup" -> "Peripherals" -> "Line Laser Sensor" to enter the "Line Laser Sensor" configuration area.
+   
+.. image:: coding/649.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-11 Line Laser Sensor Configuration
+
+In the "Max Difference" input box in the "Sensor Configuration" instruction bar, which is the maximum allowable absolute value of the difference between input quantities at adjacent sampling moments, it can generally be set to 5 mm to limit the impact of data jumps on the tracking process.
+
+**Step2**: Calibrate the tool coordinate system through WebApp. For the specific operation steps of this function, refer to the user manual in the corresponding chapter.
+
+**Step3**: Calibrate the sensor coordinate system through WebApp. For the specific operation steps of this function, refer to the user manual in the corresponding chapter.
+
+**Step4**: Teach motion points through WebApp. Teach the motion points of the laser tracking trajectory of the target workpiece, and write the basic LUA program for corresponding robot LIN and other motions. For the specific operation steps of this function, refer to the user manual in the corresponding chapter.
+
+**Step5**: Configure the swing parameter number through WebApp. For the specific operation steps of this function, refer to the user manual in the corresponding chapter.
+
+.. note:: Note: The key parameters include "Swing Frequency (Hz)" and "Swing Amplitude (mm)". When the laser centerline extraction algorithm adopted by the selected line laser sensor can make the trajectory detection rate close to 100% during the robot swing and the detection quality meets the working condition jitter requirements, it is generally recommended to set the swing frequency to 2 Hz and the swing amplitude within 8 mm, which can be adjusted appropriately according to actual working conditions.
+   
+**Step6**: Laser tracking command. On the WebApp main interface, click "Teach Program" -> "Program Programming" to enter the "Welding Command" instruction area.
+   
+.. image:: coding/650.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-12 "Welding Command" instruction area
+
+**Step7**: Laser starts tracking. In the "Welding Command" instruction area, click the "Laser Tracking" button to enter the "Laser" command configuration area.
+
+In the "Sensor Type" drop-down box of the "Command Type" configuration area, select the configurable line laser sensor model; click the "Start Tracking" button, and in the "Coordinate System Name" drop-down box, select the sensor coordinate system name calibrated in Step 3.
+
+In the "Laser" command configuration area, click the "Add" button, the "Program Preview" display box will show the pre-generated LUA program, and click "Apply" to complete the start tracking operation.
+   
+.. image:: coding/651.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-13 Laser starts tracking
+
+**Step8**: Laser ends tracking. In the "Laser" command configuration area in the figure, in the "Command Type" configuration area, click the "Stop Tracking" button to stop the tracking trajectory.
+
+In the "Laser" command configuration area, click the "Add" button, the "Program Preview" display box will show the pre-generated LUA program, and click "Apply" to complete the laser stop tracking operation.
+   
+.. image:: coding/652.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-14 Laser stops tracking
+
+**Step9**: Write the LUA program for laser tracking trajectory + swing. Adjust the order of the LUA commands generated from Step 4 to Step 8, and run the LUA program to implement the laser tracking trajectory superimposed swing function.
+   
+.. image:: coding/653.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 9.28-15 LUA program of laser tracking trajectory superimposed swing
 
 Welding process parameter gradient function (current, voltage, travel speed along weld seam)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

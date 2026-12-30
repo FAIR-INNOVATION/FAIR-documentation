@@ -15,7 +15,7 @@ Configure Robot CNDE Status Feedback
     "Description", "Set CNDE default configuration (call before RPC connection)"
     "Required Parameters", "
     - ``states``: List of RobotState enums
-    - ``period``: Data period (ms), range 8-1000, default 8ms
+    - ``period``: Data period (ms), range 4-1000, default 500 ms
     "
     "Default Parameters", "None"
     "Return Value", "- Error code Success-0 Failure-errcode"
@@ -62,7 +62,7 @@ Set CNDE Status Feedback Period
     "Prototype", "``SetRobotRealtimeStatePeriod(period: int, ip: str = None) -> int:``"
     "Description", "Set CNDE status feedback period (supports global or IP-isolated configuration)"
     "Required Parameters", "
-    - ``period``: Data period (ms), range 8-1000
+    - ``period``: Data period (ms), range 4-1000
     - ``ip``: Optional, specify robot IP (if not provided, modifies global configuration)
     "
     "Default Parameters", "None"

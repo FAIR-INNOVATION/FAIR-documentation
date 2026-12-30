@@ -2792,7 +2792,7 @@ Annex 1: Robot UDP Communication Protocol
     The PLC converts the robot downlink speed: V'×encoder resolution÷60=V" unit (pulse/s).
 
 Robot Controller -> PLC
-++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++
 
 .. list-table:: 
    :widths: 10 10 10 10 20
@@ -3273,7 +3273,7 @@ Robot Controller -> PLC
      - CRC Check Code
 
 PLC -> Robot Controller
-++++++++++++++++++++
++++++++++++++++++++++++++++++
 
 
 .. list-table:: 

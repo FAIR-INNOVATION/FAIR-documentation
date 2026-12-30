@@ -12,9 +12,11 @@ Setting the control box digital output
 
     "prototype", "``SetDO(id, status, smooth=0, block=0)``"
     "Description", "Setting the control box digital outputs"
-    "Mandatory parameters", "- ``id``: io number, range [0~15];
+    "Mandatory parameters", "
+    - ``id``: io number, range [0~15];
     - ``status``: 0 - off, 1 - on;"
-    "Default Parameters", "- ``smooth``: 0-not smooth, 1-smooth Default 0;
+    "Default Parameters", "
+    - ``smooth``: 0-not smooth, 1-smooth Default 0;
     - ``block``:0-blocking, 1-non-blocking Default 0"
     "Return Value", "Error Code Success-0 Failure- errcode"
 

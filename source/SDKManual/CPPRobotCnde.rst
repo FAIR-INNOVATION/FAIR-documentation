@@ -12,7 +12,7 @@ Configure Robot CNDE Status Feedback
     /**
     * @brief Configure robot CNDE status feedback
     * @param [in] states List of configurable states
-    * @param [in] period Status feedback period
+    * @param [in] period Status feedback period [4-1000] ms, default 8 ms
     * @return Error code
     */
     errno_t SetRobotRealtimeStateConfig(std::vector<RobotState> states, int period);
@@ -48,7 +48,7 @@ Set CNDE Status Feedback Period
 
     /**
     * @brief Set CNDE status feedback period
-    * @param [in] period Configurable status feedback period 4-1000ms
+    * @param [in] period Configurable status feedback period [4-1000] ms, default 8 ms
     * @return Error code
     */
     errno_t SetRobotRealtimeStatePeriod(int period);

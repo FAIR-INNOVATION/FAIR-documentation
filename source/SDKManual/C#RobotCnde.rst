@@ -10,10 +10,10 @@ Configure Robot CNDE Data List and Update Period
     :linenos:
 
     /**
-    * @brief Configure the data list and update period for robot real-time status feedback (overwrites previous configuration)
+    * @brief Configure the data list and update period for robot real-time status feedback (overwrites previous configuration).
     * @param [in] states List of status enums to subscribe to, the order determines the arrangement order in the data packet
-    * @param [in] period Data update period, unit milliseconds, value range [8, 1000]
-    * @return Returns 0 on success; returns a negative error code on failure (e.g., ERR_STATE_INVALID, ERR_PARAM_VALUE, etc.)
+    * @param [in] period Data update period, unit milliseconds, value range [4, 1000], default 8 ms.
+    * @return Returns 0 on success; returns an error code on failure (e.g., ERR_STATE_INVALID, ERR_PARAM_VALUE, etc.).
     */
     public int SetRobotRealtimeStateConfig(List<RobotState> states, int period)
 
@@ -48,7 +48,7 @@ Modify Only the Update Period of Status Feedback
 
      /**
     * @brief Modify only the update period of status feedback without changing the status list
-    * @param [in] period New update period, unit milliseconds, value range [8, 1000]
+    * @param [in] period New update period, unit milliseconds, value range [4, 1000], default 8 ms
     * @return Returns 0 on success; returns a negative error code on failure (e.g., ERR_PARAM_VALUE)
     */
     public int SetRobotRealtimeStatePeriod(int period)

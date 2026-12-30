@@ -184,6 +184,57 @@ Set Weaving Parameters
     */
     errno_t WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime,  int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle,  double weaveRotAngle = 0, double weavePendulumLength = 0, double weavePendulumAngle = 0);
 
+Weave Direction Azimuth and Side Tilt Angle Test Code Example
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c++
+    :linenos:
+
+    int TestWeaveRotAngle()
+    {
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        robot.WeaveSetPara(0, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 0.000000, 0.000000, 0.000000, 0.000000);
+        robot.WeaveSetPara(1, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 30.000000, 30.000000, 0.000000, 0.000000);
+        JointPos j1(-90.290, -102.484, 112.203, -99.719, -90.000, -0.290);
+        JointPos j2(-79.122, -84.761, 95.701, -100.939, -90.000, 10.878);
+        JointPos j3(-101.771, -90.013, 101.215, -101.202, -90.000, -11.771);
+        DescPose desc_pos1(-100.002, 400.001, 300.004, -180.000, 0.000, 0.000);
+        DescPose desc_pos2(-199.977, 499.972, 299.998, 179.999, 0.000, 0.000);
+        DescPose desc_pos3(-0.026, 499.977, 300.000, -180.000, 0.000, -0.000);
+        DescPose offset_pos(0, 0, 0, 0, 0, 0);
+        ExaxisPos epos(0, 0, 0, 0);
+        int tool = 1;
+        int user = 0;
+        float vel = 100.0;
+        float acc = 100.0;
+        float ovl = 20.0;
+        float oacc = 100.0;
+        float blendT = -1.0;
+        float blendR = -1.0;
+        uint8_t flag = 0;
+        int velAccMode = 0;
+        robot.SetSpeed(10);
+        rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+        robot.WeaveStart(0);
+        rtn = robot.MoveC(&j2, &desc_pos2, tool, user, vel, acc, &epos, flag, &offset_pos, &j3, &desc_pos3, tool, user, vel, acc, &epos, flag, &offset_pos, ovl, blendR, oacc, velAccMode);
+        robot.WeaveEnd(0);
+        rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+        robot.WeaveStart(1);
+        rtn = robot.MoveC(&j2, &desc_pos2, tool, user, vel, acc, &epos, flag, &offset_pos, &j3, &desc_pos3, tool, user, vel, acc, &epos, flag, &offset_pos, ovl, blendR, oacc, velAccMode);
+        robot.WeaveEnd(1);
+        robot.CloseRPC();
+        robot.Sleep(100);
+        return 0;
+    }
+
 Pendulum Weaving Parameter Setting Code Example
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

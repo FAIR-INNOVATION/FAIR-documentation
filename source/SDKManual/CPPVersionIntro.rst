@@ -13,6 +13,13 @@ Version Update Description
      - **Date**
      - **Update Description**
 
+   * - V4.0.3
+     - 2026-12-28
+     - | 1. Modified the parameter description of the SetRobotRealtimeStateConfig() and SetRobotRealtimeStatePeriod() interfaces for configuring robot CNDE status feedback and period, updating the configurable CNDE status feedback period range to 4~1000 ms;
+       | 2. Fixed the data tearing issue caused by status cache object sharing in the GetRobotRealTimeState() real-time status feedback interface; the interface now returns a complete status snapshot of the same frame, avoiding the case where the first half of the frame is new and the second half is old; interface parameters and protocol remain unchanged;
+       | 3. Added polishing peripheral interfaces PolishingDeviceEnable(), PolishingClearError(), PolishingTorqueSensorReset(), PolishingSetTargetVelocity(), PolishingSetTargetTorque(), PolishingSetTargetPosition(), PolishingSetOperationMode(), PolishingSetTargetTouchForce(), PolishingSetTargetTouchTime(), PolishingSetWorkPieceWeight(), SetPolishType(), SetPolishPosLimit(), SetPolishVelLimit(), GetPolishingState() and code examples;
+       | 4. Added a test code example TestWeaveRotAngle() for the weave direction azimuth and side tilt angle;
+
    * - V4.0.2
      - 2026-11-27
      - | 1. Modified the WeaveSetPara() weaving parameter setting interface, adding weavePendulumLength (pendulum weaving length) and weavePendulumAngle (pendulum weaving angle) parameters, with default value 0; when pendulum weaving is not enabled, it is still sent with the original 14 parameters, compatible with older controllers;

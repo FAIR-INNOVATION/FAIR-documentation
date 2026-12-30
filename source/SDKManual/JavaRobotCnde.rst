@@ -12,7 +12,7 @@ Configure Robot Status Feedback
     /**
     * @brief Configure robot status feedback
     * @param state List of robot status enums
-    * @param period Status feedback period, range 8-1000
+    * @param period Status feedback period, range 4-1000
     * @return Error code, 0-normal, 4-parameter error, 18-status field does not exist, 20-total bytes exceed 4K
     */
     public int SetRobotRealtimeStateConfig(List<RobotState> state, int period)
@@ -48,7 +48,7 @@ Set CNDE Status Feedback Period
 
     /**
     * @brief Set CNDE status feedback period
-    * @param period Status feedback period, range 8-1000
+    * @param period Status feedback period, range 4-1000
     * @return Error code, 0-normal, 4-parameter error
     */
     public int SetRobotRealtimeStatePeriod(int period)

@@ -2059,7 +2059,7 @@ When installing the robot on the mounting base, use four M8 bolts with a strengt
   .. centered:: Figure 3.4-7 FR5 model collaborative robot low requirement mounting base
 
 Installation requirements for FR5-WML&FR10&FR16 robot
-++++++++++++++++++++++++++++++++++++++++++++++++
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 When installing the robot on the mounting base, use four M8 bolts with a strength of not less than 8.8 to fix the robot on the mounting base. The bolts must be tightened with a torque of not less than 25Nm.Suggest using two on the mounting base φ 8mm pin hole matched with pins for robot positioning to improve robot installation accuracy and prevent robot movement due to collisions and other factors.When the robot has high operating accuracy requirements, please be sure to add pins to position the robot.
 

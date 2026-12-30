@@ -159,6 +159,18 @@ Robot Certification:
      - ✅
      - :download:`Download <_static/_doc/Cybersecurity_Certificate.pdf>`
      
+   * - **TÜV Saar Functional Safety Certificate**
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - :download:`Download <_static/_doc/TÜV Saar Functional Safety Certificate.pdf>`
+
    * - **KCs Certificate**
      - ✅
      - ✅
@@ -373,11 +385,11 @@ Zero position identification model
 FAIRINO SimMachine
 -----------------------
 
-    :download:`FAIRINO SimMachine System <https://console.box.lenovo.com/l/zothIL>`
+    :download:`FAIRINO SimMachine System <https://console.box.lenovo.com/l/Kuawwd>`
     
-    :download:`FAIRINO SimMachine Docker <https://console.box.lenovo.com/l/10kunD>`
+    :download:`FAIRINO SimMachine Docker <https://console.box.lenovo.com/l/T55f15>`
     
-    :download:`FAIRINO_SimMachine_Software <https://console.box.lenovo.com/l/o5rCw2>`
+    :download:`FAIRINO_SimMachine_Software <https://console.box.lenovo.com/l/F5arIm>`
 
  
 CPP SDK
@@ -420,7 +432,7 @@ Communication Command Protocol
 
 Robot software
 ---------------------------------
-    :download:`FAIRINO-CobotSoftware-QX-V4.0.2.1-20261224.zip <https://console.box.lenovo.com/l/31LhGm>`
+    :download:`FAIRINO-CobotSoftware-QX-V4.0.3-20261229.zip <https://console.box.lenovo.com/l/W0TV3Z>`
     
-    :download:`FAIRINO-CobotSoftware-LA-V4.0.2.1-20261224.zip <https://console.box.lenovo.com/l/S5735c>`
+    :download:`FAIRINO-CobotSoftware-LA-V4.0.3-20261229.zip <https://console.box.lenovo.com/l/PHkS7n>`
     

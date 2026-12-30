@@ -907,6 +907,22 @@ Display current welding status information.
 
 .. centered:: Figure 5.3‑23 Welding status
 
+Dynamic modification of welding current and voltage
+********************************************************************************************
+
+When the welding machine is of the Modbus TCP communication type for arc welding and a connection is established, the robot supporting function bar in the 3D robot simulation area displays the "Weld" module; otherwise, it is hidden. This module can set the welding current and voltage, and supports dynamically modifying the welding current (unit: A, range: 0~1000) and voltage (unit: V, range: 0~200) during program running.
+
+Operation steps are as follows:
+
+1) Upload the open protocol file for the Modbus TCP communication mode of the welding machine and establish a connection (for detailed operations, refer to the user manual content in the "Peripherals -> Welding machine" chapter);
+2) Enter the welding current or voltage and click the corresponding "Set" button to complete the parameter modification.
+
+.. image:: teaching_pendant_software/070.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figure 5.3‑24 Dynamic modification of welding current and voltage
+
 Board I/O
 ++++++++++++++++
 
@@ -916,4 +932,4 @@ Display the current status information of the board.
    :width: 3in
    :align: center
 
-.. centered:: Figure 5.3‑24 Board I/O status
+.. centered:: Figure 5.3‑25 Board I/O status

@@ -13,6 +13,14 @@ Version Update Description
      - **Date**
      - **Update Description**
 
+   * - V4.0.3
+     - 2026-12-28
+     - | 1. Modified the data period range in the SetRobotRealtimeStateConfig() and SetRobotRealtimeStatePeriod() interfaces from 8-1000 to 4-1000, unit ms;
+       | 2. Fixed the data tearing issue caused by status cache object sharing in the CNDE real-time status feedback interface; the interface now returns a complete status snapshot of the same frame, avoiding the case where the first half of the frame is new and the second half is old; interface parameters and protocol remain unchanged;
+       | 3. Added polishing peripheral interfaces PolishingDeviceEnable(), PolishingClearError(), PolishingTorqueSensorReset(), PolishingSetTargetVelocity(), PolishingSetTargetTorque(), PolishingSetTargetPosition(), PolishingSetOperationMode(), PolishingSetTargetTouchForce(), PolishingSetTargetTouchTime(), PolishingSetWorkPieceWeight(), SetPolishType(), SetPolishPosLimit(), SetPolishVelLimit(), GetPolishingState();
+       | 4. Added code examples for Saiweide, SUHNER, and FAIRINO polishing heads;
+       | 5. Added a weaving test code example TestWeaveRotAngle();
+
    * - V4.0.2
      - 2026-11-27
      - | 1. Added GetDHCompenMode() interface for obtaining the robot DH compensation model;
